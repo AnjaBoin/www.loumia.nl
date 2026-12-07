@@ -17,6 +17,7 @@
   --color-active: #4ADE80;    /* green: active state, hover */
   --color-armed: #22D3EE;     /* cyan: links and clickable elements */
   --color-caution: #FFB020;   /* amber: accents and highlights */
+    --color-magenta: #E879F9;   /* magenta: selected waypoint */
 
   /* Background grid */
   --color-grid: rgba(34, 211, 238, 0.1);  /* barely visible grid lines */

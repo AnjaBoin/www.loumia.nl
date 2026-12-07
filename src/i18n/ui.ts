@@ -17,6 +17,8 @@ export const ui = {
     'hero.subtitle': 'Neugier hat kein Ziel. Nur neue Richtungen.',
     'hero.logbook': 'Logbuch öffnen',
     'hero.terminal': 'Terminal ausprobieren',
+        'preflight.title': 'Über mich',
+    'preflight.intro': 'Über zwanzig Jahre in der Luft, jetzt im Code. Klicke auf einen Wegpunkt meiner Route.',
   },
   en: {
     'nav.preflight': 'About me',
@@ -26,6 +28,8 @@ export const ui = {
     'hero.subtitle': 'Curiosity has no destination. Only new directions.',
     'hero.logbook': 'Open logbook',
     'hero.terminal': 'Try the terminal',
+        'preflight.title': 'About me',
+    'preflight.intro': 'More than twenty years in the air, now in code. Click a waypoint on my route.',
   },
   nl: {
     'nav.preflight': 'Over mij',
@@ -35,6 +39,8 @@ export const ui = {
     'hero.subtitle': 'Nieuwsgierigheid heeft geen bestemming. Alleen nieuwe richtingen.',
     'hero.logbook': 'Logboek openen',
     'hero.terminal': 'Probeer de terminal',
+        'preflight.title': 'Over mij',
+    'preflight.intro': 'Ruim twintig jaar in de lucht, nu in code. Klik op een waypoint van mijn route.',
   },
 } as const;
 
