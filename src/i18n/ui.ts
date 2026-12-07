@@ -65,3 +65,10 @@ export function localizePath(lang: string, path: string) {
   if (lang === defaultLang) return path;
   return path === '/' ? `/${lang}/` : `/${lang}${path}`;
 }
+
+// Returns the current path without the language prefix, e.g. /en/preflight -> /preflight
+export function getPathWithoutLang(url: URL) {
+  const [, firstSegment, ...rest] = url.pathname.split('/');
+  if (firstSegment in ui) return '/' + rest.join('/');
+  return url.pathname;
+}

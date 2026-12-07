@@ -1,9 +1,16 @@
 ---
 import FlightRoute from './FlightRoute.astro';
+import Aircraft from './Aircraft.astro';
 import { getLangFromUrl, useTranslations } from '../i18n/ui';
+import { Content as StoryDe } from '../content/story/de.md';
+import { Content as StoryEn } from '../content/story/en.md';
+import { Content as StoryNl } from '../content/story/nl.md';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
+// Pick the story in the current language
+const stories = { de: StoryDe, en: StoryEn, nl: StoryNl };
+const Story = stories[lang];
 ---
 
 <section class="preflight">
@@ -11,6 +18,11 @@ const t = useTranslations(lang);
   <h1 class="title">{t('preflight.title')}</h1>
   <p class="intro">{t('preflight.intro')}</p>
   <FlightRoute />
+    <article class="story">
+    <Story />
+  </article>
+
+  <Aircraft />
 </section>
 
 <style>
@@ -39,5 +51,64 @@ const t = useTranslations(lang);
     margin: 1rem 0 3rem;
     font-size: 1.1rem;
     color: var(--color-muted);
+  }
+
+    /* Story from Markdown: :global() is needed because the HTML comes from the .md file */
+  .story {
+    max-width: 90ch;
+    margin-top: 5rem;
+  }
+
+  .story :global(h2) {
+    margin: 0 0 2rem;
+    font-size: clamp(1.75rem, 4vw, 2.25rem);
+    color: var(--color-text);
+  }
+
+  .story :global(h3) {
+    margin: 3rem 0 1rem;
+    font-size: 1.1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-caution);
+  }
+
+  .story :global(p) {
+    margin: 0 0 1.25rem;
+  }
+
+  .story :global(strong) {
+    color: var(--color-active);
+    font-family: var(--font-mono);
+  }
+
+  .story :global(mark) {
+    background: none;
+    color: var(--color-magenta);
+  }
+
+   /* Image floats to the right, text flows around it */
+  .story :global(img) {
+    float: right;
+    width: 40%;
+    max-width: 280px;
+    height: auto;
+    margin: 0.25rem 0 1rem 1.5rem;
+  }
+
+  /* Each new section starts below the image */
+  .story :global(h3) {
+    clear: both;
+  }
+
+  /* Small screens: no floating, image on its own line */
+  @media (max-width: 600px) {
+    .story :global(img) {
+      float: none;
+      display: block;
+      width: 100%;
+      max-width: 280px;
+      margin: 1.5rem auto;
+    }
   }
 </style>

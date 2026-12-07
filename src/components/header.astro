@@ -1,5 +1,6 @@
 ---
 import { getLangFromUrl, useTranslations, localizePath, languages } from '../i18n/ui';
+import { getLangFromUrl, useTranslations, localizePath, languages, getPathWithoutLang } from '../i18n/ui';
 
 // Current language, taken from the URL
 const lang = getLangFromUrl(Astro.url);
@@ -13,17 +14,19 @@ const navItems = [
   { path: '/atc', label: 'ATC', sub: t('nav.atc') },
 ].map((item) => ({ ...item, href: localizePath(lang, item.path) }));
 
-// Language switch: one link per language
+// Language switch: same page, other language
+const pathWithoutLang = getPathWithoutLang(Astro.url);
+
 const languageLinks = Object.keys(languages).map((code) => ({
   code,
-  href: localizePath(code, '/'),
+  href: localizePath(code, pathWithoutLang),
 }));
 
 const currentPath = Astro.url.pathname;
 ---
 
 <header class="site-header">
-  <a href={localizePath(lang, '/')} class="logo">Anja Boin<span class="cursor">_</span></a>
+  <a href={localizePath(lang, '/')} class="logo">Anja Boin  <span class="cursor">_</span></a>
 
   <nav aria-label="Main navigation">
     <ul class="nav-list">

@@ -35,9 +35,9 @@ export const route = [
     label: 'E195',
     year: '2008',
     text: {
-      de: 'First Officer auf der Embraer 195.',
-      en: 'First Officer on the Embraer 195.',
-      nl: 'First Officer op de Embraer 195.',
+      de: 'First Officer auf der Embraer 190 und 195.',
+      en: 'First Officer on the Embraer 190 and 195.',
+      nl: 'First Officer op de Embraer 190 and 195.',
     },
   },
   {
@@ -55,9 +55,19 @@ export const route = [
     label: 'CPT',
     year: '2019',
     text: {
-      de: 'Kapitänin auf der CRJ900.',
-      en: 'Captain on the CRJ900.',
-      nl: 'Gezagvoerder op de CRJ900.',
+      de: 'Beförderung zur Kapitänin auf der CRJ900.',
+      en: 'Upgrade as Captain on the CRJ900.',
+      nl: 'Bevordering tot gezagvoerder op de CRJ900.',
+    },
+  },
+    {
+    id: 'code',
+    label: 'Code',
+    year: '2021',
+    text: {
+      de: 'Weiterbildungen zur Frontend- und Backend-Entwicklerin (HTML, PHP, MySQL) und zur Junior Data Engineer (Python, Pandas, Web Scraping).',
+      en: 'Training as a front-end and back-end developer (HTML, PHP, MySQL) and as a junior data engineer (Python, Pandas, web scraping).',
+      nl: 'Opleidingen tot front-end en back-end developer (HTML, PHP, MySQL) en tot junior data engineer (Python, Pandas, webscraping).',
     },
   },
   {
@@ -65,9 +75,9 @@ export const route = [
     label: 'IT',
     year: 'now',
     text: {
-      de: 'Umschulung zur Fachinformatikerin für Anwendungsentwicklung.',
-      en: 'Retraining as an application developer (Fachinformatikerin für Anwendungsentwicklung).',
-      nl: 'Omscholing tot applicatieontwikkelaar (Fachinformatikerin für Anwendungsentwicklung).',
+      de: 'Umschulung zur Fachinformatikerin für Anwendungsentwicklung. Java und C# als Programmiersprachen.',
+      en: 'Retraining as an application developer (Fachinformatikerin für Anwendungsentwicklung). Java and C# as programming languages.',
+      nl: 'Omscholing tot applicatieontwikkelaar (Fachinformatikerin für Anwendungsentwicklung). Java en C# als programmeertalen.',
     },
   },
   {

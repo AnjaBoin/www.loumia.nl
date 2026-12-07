@@ -22,5 +22,16 @@ const { title, lang = 'de' } = Astro.props;
 <main>
   <slot />
 </main>
+<script>
+      // Easter egg for developers who open the browser console
+      console.log(
+        '%c✈ From cockpit to code',
+        'color: #4ADE80; font-family: monospace; font-size: 16px; font-weight: bold;'
+      );
+      console.log(
+        '%cHello, dude! Yeah, could not resist the look of my website, did ye now? Well, I will tell you; it is made with Astro, CSS animations and a lot of curiosity...',
+        'color: #22D3EE; font-family: monospace;'
+      );
+    </script>
   </body>
 </html>
