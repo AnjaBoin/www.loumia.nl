@@ -1,0 +1,156 @@
+---
+import { getLangFromUrl, useTranslations, localizePath, languages } from '../i18n/ui';
+
+// Current language, taken from the URL
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+
+// Menu items: aviation term plus translated plain term
+const navItems = [
+  { path: '/preflight', label: 'Preflight', sub: t('nav.preflight') },
+  { path: '/logbook', label: 'Logbook', sub: t('nav.logbook') },
+  { path: '/checklist', label: 'Checklist', sub: t('nav.checklist') },
+  { path: '/atc', label: 'ATC', sub: t('nav.atc') },
+].map((item) => ({ ...item, href: localizePath(lang, item.path) }));
+
+// Language switch: one link per language
+const languageLinks = Object.keys(languages).map((code) => ({
+  code,
+  href: localizePath(code, '/'),
+}));
+
+const currentPath = Astro.url.pathname;
+---
+
+<header class="site-header">
+  <a href={localizePath(lang, '/')} class="logo">loumia<span class="cursor">_</span></a>
+
+  <nav aria-label="Main navigation">
+    <ul class="nav-list">
+      {navItems.map((item) => (
+        <li>
+          <a
+            href={item.href}
+            class="nav-link"
+            aria-current={currentPath === item.href ? 'page' : undefined}
+          >
+            <span class="nav-label">{item.label}</span>
+            <span class="nav-sub">{item.sub}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+
+  <nav aria-label="Language">
+    <ul class="lang-switch">
+      {languageLinks.map((language) => (
+        <li>
+          <a
+            href={language.href}
+            lang={language.code}
+            aria-current={language.code === lang ? 'true' : undefined}
+          >
+            {language.code.toUpperCase()}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</header>
+
+<style>
+  .site-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1.25rem 2rem;
+    background-color: var(--color-panel);
+    border-bottom: 1px solid rgba(34, 211, 238, 0.2);
+  }
+
+  /* Logo with blinking terminal cursor */
+  .logo {
+    font-family: var(--font-mono);
+    font-size: 1.25rem;
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .cursor {
+    color: var(--color-active);
+    animation: blink 1s steps(1) infinite;
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  /* Main navigation */
+  .nav-list,
+  .lang-switch {
+    display: flex;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .nav-list {
+    gap: 1.75rem;
+  }
+
+  .nav-link {
+    display: flex;
+    flex-direction: column;
+    color: var(--color-armed);
+    text-decoration: none;
+  }
+
+  .nav-label {
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .nav-sub {
+    font-size: 0.75rem;
+    color: var(--color-muted);
+  }
+
+  /* Airbus logic: selectable (cyan) becomes active (green) */
+  .nav-link:hover,
+  .nav-link[aria-current='page'] {
+    color: var(--color-active);
+  }
+
+  /* Language switch */
+  .lang-switch {
+    gap: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+  }
+
+  .lang-switch a {
+    color: var(--color-muted);
+    text-decoration: none;
+  }
+
+  .lang-switch a:hover {
+    color: var(--color-active);
+  }
+
+    .lang-switch a[aria-current] {
+    color: var(--color-active);
+  }
+
+  /* Respect visitors who prefer less motion */
+  @media (prefers-reduced-motion: reduce) {
+    .cursor {
+      animation: none;
+    }
+  }
+</style>

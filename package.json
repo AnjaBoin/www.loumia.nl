@@ -1,5 +1,5 @@
 {
-  "name": "density-dwarf",
+  "name": "loumia",
   "type": "module",
   "version": "0.0.1",
   "engines": {
@@ -12,6 +12,8 @@
     "astro": "astro"
   },
   "dependencies": {
+    "@fontsource/inter": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
     "astro": "^7.4.14"
   }
 }

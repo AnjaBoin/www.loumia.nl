@@ -1,0 +1,54 @@
+/* ==========================================
+   Global stylesheet – loumia.nl
+   Colour logic based on Airbus cockpit displays
+   ========================================== */
+
+:root {
+  /* Background and surfaces */
+  --color-bg: #0B1220;        /* night blue, main background */
+  --color-panel: #141C2B;     /* panels, e.g. the terminal */
+  
+
+  /* Text */
+  --color-text: #E6EDF3;      /* soft white, body text */
+  --color-muted: #8B98A9;     /* secondary text, sub-labels in the menu */
+
+  /* Display colours */
+  --color-active: #4ADE80;    /* green: active state, hover */
+  --color-armed: #22D3EE;     /* cyan: links and clickable elements */
+  --color-caution: #FFB020;   /* amber: accents and highlights */
+
+  /* Background grid */
+  --color-grid: rgba(34, 211, 238, 0.1);  /* barely visible grid lines */
+
+  /* Fonts */
+  --font-mono: 'JetBrains Mono', monospace;  /* terminal and headings */
+  --font-body: 'Inter', sans-serif;          /* running text */
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-bg);
+    background-image:
+    linear-gradient(var(--color-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
+  background-size: 40px 40px;
+  background-attachment: fixed;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  line-height: 1.6;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-mono);
+}
+
+a {
+  color: var(--color-armed);
+}
+
+a:hover {
+  color: var(--color-active);
+}

@@ -1,0 +1,26 @@
+---
+// Global styles and fonts, loaded once for every page
+import '../styles/global.css';
+import '@fontsource/inter';
+import '@fontsource/jetbrains-mono';
+import Header from '../components/Header.astro';
+
+// Props passed in by each page; German is the default language
+const { title, lang = 'de' } = Astro.props;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <!-- Page content is inserted here -->
+    <Header />
+<main>
+  <slot />
+</main>
+  </body>
+</html>

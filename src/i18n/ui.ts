@@ -1,0 +1,61 @@
+// Available languages and their names
+export const languages = {
+  de: 'Deutsch',
+  en: 'English',
+  nl: 'Nederlands',
+};
+
+export const defaultLang = 'de';
+
+// All interface texts per language
+export const ui = {
+  de: {
+    'nav.preflight': 'Über mich',
+    'nav.logbook': 'Projekte',
+    'nav.checklist': 'Fähigkeiten',
+    'nav.atc': 'Kontakt',
+    'hero.subtitle': 'Neugier hat kein Ziel. Nur neue Richtungen.',
+    'hero.logbook': 'Logbuch öffnen',
+    'hero.terminal': 'Terminal ausprobieren',
+  },
+  en: {
+    'nav.preflight': 'About me',
+    'nav.logbook': 'Projects',
+    'nav.checklist': 'Skills',
+    'nav.atc': 'Contact',
+    'hero.subtitle': 'Curiosity has no destination. Only new directions.',
+    'hero.logbook': 'Open logbook',
+    'hero.terminal': 'Try the terminal',
+  },
+  nl: {
+    'nav.preflight': 'Over mij',
+    'nav.logbook': 'Projecten',
+    'nav.checklist': 'Vaardigheden',
+    'nav.atc': 'Contact',
+    'hero.subtitle': 'Nieuwsgierigheid heeft geen bestemming. Alleen nieuwe richtingen.',
+    'hero.logbook': 'Logboek openen',
+    'hero.terminal': 'Probeer de terminal',
+  },
+} as const;
+
+type Lang = keyof typeof ui;
+
+// Read the language from the first part of the URL, e.g. /en/...
+export function getLangFromUrl(url: URL): Lang {
+  const [, firstSegment] = url.pathname.split('/');
+  if (firstSegment in ui) return firstSegment as Lang;
+  return defaultLang;
+}
+
+// Returns a function t() that looks up texts in the current language
+export function useTranslations(lang: Lang) {
+  return function t(key: keyof (typeof ui)[typeof defaultLang]) {
+    return ui[lang][key] || ui[defaultLang][key];
+  };
+}
+
+// Adds the language prefix to a path, except for the default language
+export function localizePath(lang: string, path: string) {
+  if (lang === defaultLang) return path;
+  return path === '/' ? `/${lang}/` : `/${lang}${path}`;
+}
