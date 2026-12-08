@@ -1,0 +1,175 @@
+---
+import { getLangFromUrl, useTranslations, localizePath } from '../i18n/ui';
+
+const { project } = Astro.props;
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+
+// Load all project texts at once, then pick the one for this project and language
+const contentFiles: Record<string, any> = import.meta.glob('../content/projects/*/*.md', { eager: true });
+const contentFile = contentFiles[`../content/projects/${project.slug}/${lang}.md`];
+const Content = contentFile?.Content;
+---
+
+<article class="project">
+  <a href={localizePath(lang, '/logbook')} class="back-link">{t('project.back')}</a>
+
+  <p class="eyebrow">Flight {project.flight}</p>
+  <h1 class="title">{project.title[lang]}</h1>
+  <p class="summary">{project.summary[lang]}</p>
+
+  <!-- Logbook entry: the key facts at a glance -->
+  <dl class="flight-data">
+    <div>
+      <dt>Date</dt>
+      <dd>{project.date}</dd>
+    </div>
+    <div>
+      <dt>Aircraft</dt>
+      <dd>{project.aircraft}</dd>
+    </div>
+    <div>
+      <dt>Route</dt>
+      <dd>{project.route}</dd>
+    </div>
+  </dl>
+
+  <a href={project.github} class="button" target="_blank" rel="noopener">
+    {t('project.github')} →
+  </a>
+
+  {Content && (
+    <div class="project-content">
+      <Content />
+    </div>
+  )}
+</article>
+
+<style>
+  .project {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 4rem 2rem 6rem;
+  }
+
+  .back-link {
+    display: inline-block;
+    margin-bottom: 2.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--color-muted);
+    text-decoration: none;
+  }
+
+  .back-link:hover {
+    color: var(--color-active);
+  }
+
+  .eyebrow {
+    margin: 0 0 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--color-active);
+  }
+
+  .title {
+    margin: 0;
+    font-size: clamp(2rem, 5vw, 3rem);
+  }
+
+  .summary {
+    max-width: 60ch;
+    margin: 1rem 0 2rem;
+    font-size: 1.1rem;
+    color: var(--color-muted);
+  }
+
+  /* Flight data strip, like a logbook line */
+  .flight-data {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 3rem;
+    margin: 0 0 2rem;
+    padding: 1.25rem 1.5rem;
+    background-color: var(--color-panel);
+    border: 1px solid rgba(34, 211, 238, 0.2);
+    border-left: 3px solid var(--color-caution);
+    border-radius: 6px;
+    font-family: var(--font-mono);
+  }
+
+  .flight-data dt {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--color-caution);
+  }
+
+  .flight-data dd {
+    margin: 0.25rem 0 0;
+    font-size: 0.95rem;
+  }
+
+  .button {
+    display: inline-block;
+    padding: 0.75rem 1.5rem;
+    border: 1px solid var(--color-armed);
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    color: var(--color-armed);
+    text-decoration: none;
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+  }
+
+  .button:hover {
+    border-color: var(--color-active);
+    background-color: var(--color-active);
+    color: var(--color-bg);
+  }
+
+  /* Content from Markdown */
+  .project-content {
+    margin-top: 4rem;
+  }
+
+  .project-content :global(h2) {
+    margin: 3rem 0 1rem;
+    font-size: 1.1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-caution);
+  }
+
+  .project-content :global(p),
+  .project-content :global(li) {
+    max-width: 75ch;
+  }
+
+  .project-content :global(img),
+  .project-content :global(video) {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 2rem 0;
+    border: 1px solid rgba(34, 211, 238, 0.2);
+    border-radius: 6px;
+  }
+
+  .project-content :global(code) {
+    font-family: var(--font-mono);
+    color: var(--color-active);
+  }
+
+  .project-content :global(strong) {
+    color: var(--color-active);
+  }
+
+  .project-content :global(mark) {
+    background: none;
+    color: var(--color-magenta);
+  }
+  </style>

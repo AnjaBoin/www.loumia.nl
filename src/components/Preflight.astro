@@ -14,10 +14,17 @@ const Story = stories[lang];
 ---
 
 <section class="preflight">
-  <p class="eyebrow">Preflight</p>
-  <h1 class="title">{t('preflight.title')}</h1>
-  <p class="intro">{t('preflight.intro')}</p>
-  <FlightRoute />
+  <div class="preflight-intro">
+    <img class="preflight-photo" src="/images/anja-preflight.webp" alt="Anja Rentier-Boin" />
+
+    <div class="preflight-text">
+      <p class="eyebrow">Preflight</p>
+      <h1 class="title">{t('preflight.title')}</h1>
+      <p class="intro">{t('preflight.intro')}</p>
+      <FlightRoute />
+    </div>
+  </div>
+  
     <article class="story">
     <Story />
   </article>
@@ -27,7 +34,7 @@ const Story = stories[lang];
 
 <style>
   .preflight {
-    max-width: 960px;
+    max-width: 1200px;
     margin: 0 auto;
     padding: 5rem 2rem;
   }
@@ -46,6 +53,34 @@ const Story = stories[lang];
     font-size: clamp(2rem, 5vw, 3rem);
   }
 
+    /* Photo on the left, title, intro and route on the right */
+  .preflight-intro {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 3rem;
+    align-items: start;
+    margin-bottom: 3rem;
+  }
+
+  .preflight-photo {
+    width: clamp(140px, 15vw, 220px);
+    height: auto;
+    /* Soft cyan glow, like a display backlight */
+    filter: drop-shadow(0 0 24px rgba(34, 211, 238, 0.25));
+  }
+
+  /* Small screens: photo above the text, centred */
+  @media (max-width: 700px) {
+    .preflight-intro {
+      grid-template-columns: 1fr;
+    }
+
+    .preflight-photo {
+      justify-self: center;
+      width: 160px;
+    }
+  }
+
   .intro {
     max-width: 60ch;
     margin: 1rem 0 3rem;
@@ -57,6 +92,7 @@ const Story = stories[lang];
   .story {
     max-width: 90ch;
     margin-top: 5rem;
+    margin: 5rem auto 0;
   }
 
   .story :global(h2) {
