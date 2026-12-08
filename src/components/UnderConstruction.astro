@@ -1,0 +1,102 @@
+---
+import { getLangFromUrl, useTranslations, localizePath } from '../i18n/ui';
+
+// The page name, e.g. "Checklist" or "ATC", is passed in by the page
+const { name } = Astro.props;
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+---
+
+<section class="wip">
+  <p class="eyebrow">{name}</p>
+  <h1 class="title">Flight plan filed.</h1>
+  <p class="text">{t('wip.text')}</p>
+
+  <p class="status">
+    <span class="status-dot" aria-hidden="true"></span>
+    ETA: soon
+  </p>
+
+  <a href={localizePath(lang, '/')} class="button">{t('wip.back')}</a>
+</section>
+
+<style>
+  .wip {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 8rem 2rem;
+  }
+
+  .eyebrow {
+    margin: 0 0 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--color-caution);
+  }
+
+  .title {
+    margin: 0;
+    font-size: clamp(2rem, 5vw, 3rem);
+  }
+
+  .text {
+    margin: 1rem 0 2rem;
+    font-size: 1.1rem;
+    color: var(--color-muted);
+  }
+
+  /* Blinking amber status light: work in progress */
+  .status {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 2.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--color-caution);
+  }
+
+  .status-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background-color: var(--color-caution);
+    box-shadow: 0 0 8px var(--color-caution);
+    animation: blink 1.2s ease-in-out infinite;
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0.2;
+    }
+  }
+
+  .button {
+    display: inline-block;
+    padding: 0.75rem 1.5rem;
+    border: 1px solid var(--color-armed);
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    color: var(--color-armed);
+    text-decoration: none;
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+  }
+
+  .button:hover {
+    border-color: var(--color-active);
+    background-color: var(--color-active);
+    color: var(--color-bg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .status-dot {
+      animation: none;
+    }
+  }
+</style>

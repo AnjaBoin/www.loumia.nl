@@ -23,6 +23,8 @@ export const ui = {
     'logbook.intro': 'Mein Flugbuch: jedes Projekt ist ein Flug. Klicke auf einen Eintrag für Details.',
     'project.back': '← Zurück zum Logbuch',
     'project.github': 'Code auf GitHub',
+    'wip.text': 'Diese Seite ist noch im Bau. Die Startfreigabe folgt in Kürze.',
+    'wip.back': '← Zurück zur Startseite',
   },
   en: {
     'nav.preflight': 'About me',
@@ -38,6 +40,8 @@ export const ui = {
     'logbook.intro': 'My logbook: every project is a flight. Click an entry for details.',
     'project.back': '← Back to logbook',
     'project.github': 'Code on GitHub',
+    'wip.text': 'This page is still under construction. Takeoff clearance expected shortly.',
+    'wip.back': '← Back to the homepage',
   },
   nl: {
     'nav.preflight': 'Over mij',
@@ -53,6 +57,8 @@ export const ui = {
     'logbook.intro': 'Mijn logboek: elk project is een vlucht. Klik op een regel voor de details.',
     'project.back': '← Terug naar logboek',
     'project.github': 'Code op GitHub',
+    'wip.text': 'Deze pagina is nog in aanbouw. Startvrijgave volgt binnenkort.',
+    'wip.back': '← Terug naar de homepage',
   },
 } as const;
 

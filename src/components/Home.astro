@@ -1,5 +1,6 @@
 ---
 import Aircraft from './Aircraft.astro';
+import Terminal from './Terminal.astro';
 import { getLangFromUrl, useTranslations, localizePath } from '../i18n/ui';
 
 const lang = getLangFromUrl(Astro.url);
@@ -32,10 +33,7 @@ const t = useTranslations(lang);
   <img class="hero-photo" src="/images/anja.webp" alt="Anja Boin" />
 </section>
 
-<!-- Placeholder: the terminal component follows later -->
-<section id="terminal" class="terminal-slot">
-  <p>&gt; terminal coming soon_</p>
-</section>
+<Terminal />
 
 <style>
      /* Two columns: text and aircraft on the left, photo on the right */
