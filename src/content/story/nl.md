@@ -5,9 +5,9 @@ Je zou kunnen zeggen dat ik als kind flink verwend werd. Tenminste, wat computer
 
 Mijn vader was hoofd Automatisering bij Rijkswaterstaat in Arnhem en ging onder meer over de aanschaf van computers. Dat had thuis een prettige bijwerking: bij ons stonden regelmatig de nieuwste testcomputers. Prototypes en voorseriemodellen die nog niet eens in de winkel lagen. Onze woonkamer was eigenlijk een klein computerlaboratorium.
 
-![Atari home computer with cassette program recorder](/images/atari.png)
-
 Natuurlijk kon ik er niet met mijn vingers van afblijven.
+
+<img class="float-right" src="/images/atari.png" alt="Atari game computer met cassetterecorder" />
 
 Al jong begon ik te programmeren, op een <mark>Atari</mark> met een nogal eigentijds cassetterecordertje waarop ik mijn programma's bewaarde. Een van mijn eerste creaties was een spelletje met een rups die korrels opat en bij elke hap een stukje langer werd. Simpel? Absoluut. Fascinerend? Zonder twijfel!
 
@@ -36,6 +36,8 @@ Wat in eerste instantie voelde als een tegenslag, bleek een kans om me eindelijk
 Via een Duits re-integratietraject (*Teilhabe am Arbeitsleben*) kreeg ik de kans om me om te scholen tot **Fachinformatikerin für Anwendungsentwicklung**.
 
 En zo ben ik weer terug bij een van mijn eerste grote liefdes.
+
+<img class="float-left" src="/images/gameoflife.png" alt="John Conways Game of Life" />
 
 Dit keer staat <mark>Java</mark> op het programma, een taal waarin ik me als een vis in het water voel. De structuur, de logica en de manier waarop je een ingewikkeld probleem opknipt in overzichtelijke stukjes: dat spreekt me enorm aan.
 

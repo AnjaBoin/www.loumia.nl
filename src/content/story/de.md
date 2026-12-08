@@ -3,13 +3,13 @@
 
 Man könnte sagen, dass ich als Kind in Sachen IT ziemlich verwöhnt wurde.
 
-Mein Vater war Leiter der Automatisierung bei Rijkswaterstaat in Arnheim und unter anderem für die Beschaffung von Computern innerhalb der Organisation zuständig. Das hatte einen angenehmen Nebeneffekt: Bei uns zu Hause standen regelmäßig die neuesten Testgeräte. Prototypen und Vorserienmodelle, die noch gar nicht auf dem Markt waren. Unser Wohnzimmer war sozusagen ein kleines Computer-Testlabor.
-
-![Atari home computer with cassette program recorder](/images/atari.png)
+Mein Vater war Leiter der Automatisierung bei Rijkswaterstaat (die niederländische Behörde, zuständig für das Wegennetz in die Niederlande) in Arnheim und unter anderem für die Beschaffung von Computern und Aufbau der IT-Abteilung innerhalb der Organisation zuständig. Das hatte einen angenehmen Nebeneffekt: Bei uns zu Hause standen regelmäßig die neuesten Testgeräte. Prototypen und Vorserienmodelle, die noch gar nicht auf dem Markt waren. Unser Wohnzimmer war sozusagen ein kleines Computer-Testlabor.
 
 Natürlich konnte ich die Finger nicht davon lassen.
 
-Schon früh begann ich, mich mit Programmierung zu beschäftigen. Damals noch auf einem <mark>Atari</mark>, zusammen mit einem ziemlich eigenwilligen kleinen Kassettenrekorder, auf dem ich meinen Code speichern konnte. Eines meiner ersten Spiele handelte von einer Raupe, die kleine Körner auffraß und dabei immer länger wurde. Ziemlich simpel? Absolut. Faszinierend? Auf jeden Fall!
+<img class="float-right" src="/images/atari.png" alt="Atari Konsole mit Kassettenrekorder" />
+
+Schon früh begann ich, mich mit Programmierung zu beschäftigen. Damals noch auf einem <mark>Atari</mark>, zusammen mit einem ziemlich eigenartigen kleinen Kassettenrekorder, auf dem ich meinen Code speichern konnte. Eines meiner ersten Spiele handelte von einer Raupe, die kleine Körner auffraß und dabei immer länger wurde. Ziemlich simpel? Absolut. Faszinierend? Auf jeden Fall!
 
 Daneben verbrachte ich viele Stunden mit Adventure- und Rollenspielen wie *Police Quest*, *Space Quest* und *King's Quest*. Damals ahnte ich natürlich noch nicht, wie sehr mich diese frühen Erfahrungen später prägen würden.
 
@@ -19,7 +19,7 @@ Um das Jahr 2000, als ich mit 28 Jahren gerade meine Pilotenausbildung abgeschlo
 
 Dann kam die Fliegerei. Während meiner Zeit als Pilot rückte das Programmieren zunächst in den Hintergrund. Ganz verschwunden war die Begeisterung allerdings nie.
 
-Während der Corona-Jahre griff ich das Thema wieder auf. Über das niederländische Weiterbildungsprogramm *Nederland Leert Door* wurden damals zahlreiche kostenlose Schulungen angeboten, die ich für einen beruflichen Neustart nutzte.
+Während der Corona-Jahre griff ich das Thema wieder auf. Über das niederländische Weiterbildungsprogramm *Nederland Leert Door* (übersetzt *Niederlande lernt weiter*) wurden damals zahlreiche kostenlose Schulungen angeboten, die ich für einen beruflichen Neustart nutzte.
 
 Zunächst absolvierte ich eine Weiterbildung zur Frontend- und Backend-Entwicklerin. Dabei entdeckte ich die Welt der Webentwicklung mit <mark>HTML, PHP und MySQL</mark>. Webseiten selbst zu gestalten und aus einer Idee etwas Funktionierendes zu machen, bereitete mir unglaublich viel Freude.
 
@@ -33,6 +33,8 @@ Eine Kombination aus Beruf, Familie und anderen Verpflichtungen verhinderte dama
 Was zunächst wie ein Rückschlag aussah, eröffnete mir gleichzeitig die Möglichkeit, mich endlich intensiver mit etwas zu beschäftigen, das mich schon seit meiner Kindheit begleitet hatte.
 
 Über eine berufliche Wiedereingliederungsmaßnahme in Deutschland (*Teilhabe am Arbeitsleben*) erhielt ich die Möglichkeit, eine Umschulung zur **Fachinformatikerin für Anwendungsentwicklung** zu beginnen.
+
+<img class="float-left" src="/images/gameoflife.png" alt="John Conways Game of Life" />
 
 Und da bin ich nun: zurück bei einer meiner ersten großen Leidenschaften.
 

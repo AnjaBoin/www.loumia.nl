@@ -15,11 +15,12 @@
 
 <style>
   .airfield {
+    --flight-duration: 8s;
     position: relative;
     margin: 4rem 0 3rem;
     /* Hide the aircraft when it flies off to the right, without a scrollbar */
-    overflow-x: clip;
-    overflow-y: visible;
+    z-index: 2;
+
   }
 
   .aircraft-button {
@@ -59,24 +60,21 @@
   /* Runway with dashed centreline and edge lights */
   .runway {
     height: 16px;
-    margin-top: -16px;
+    margin-top: -4px;
     background-color: #1F2937;
-    background-image: repeating-linear-gradient(
+    /* One dash pattern of 48px, repeated horizontally */
+    background-image: linear-gradient(
       90deg,
       rgba(248, 250, 252, 0.8) 0 24px,
       transparent 24px 48px
     );
-    background-size: 100% 2px;
-    background-position: center;
-    background-repeat: no-repeat;
+    background-size: 48px 2px;
+    background-repeat: repeat-x;
+    background-position: 0 center;
     border-top: 2px dotted var(--color-caution);
     border-bottom: 2px dotted var(--color-caution);
   }
 
-   /* One variable for the total flight time: change it in one place */
-  .aircraft-button {
-    --flight-duration: 8s;
-  }
 
   .aircraft-button.is-flying .flight {
     animation: flight var(--flight-duration) linear;
@@ -88,6 +86,31 @@
 
   .aircraft-button.is-flying .loop {
     animation: loop var(--flight-duration) linear;
+  }
+
+    /* Runway centreline moves left during the takeoff roll */
+  .aircraft-button.is-flying + .runway {
+    animation: runway-roll var(--flight-duration) linear;
+  }
+
+    /* Runway keeps moving during the loop and departure, stops when the aircraft is gone */
+  @keyframes runway-roll {
+    0% {
+      background-position: 0 center;
+      animation-timing-function: ease-in;
+    }
+    30% {
+      background-position: -384px center;
+      animation-timing-function: linear;
+    }
+    88% {
+      background-position: -1776px center;
+      animation-timing-function: ease-out;
+    }
+    92%,
+    100% {
+      background-position: -1824px center;
+    }
   }
 
     /* Position: roll, climb, hold for the loop, long departure, reappear */
@@ -156,6 +179,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .aircraft-button.is-flying + .runway,
     .aircraft-button.is-flying .flight,
     .aircraft-button.is-flying .pitch,
     .aircraft-button.is-flying .loop {

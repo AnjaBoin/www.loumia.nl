@@ -87,28 +87,35 @@ const Story = stories[lang];
     color: var(--color-magenta);
   }
 
-   /* Image floats to the right, text flows around it */
+     /* Base style for all images in the story */
   .story :global(img) {
-    float: right;
     width: 40%;
     max-width: 280px;
     height: auto;
+  }
+
+  /* Image on the right, text flows around it on the left */
+  .story :global(img.float-right) {
+    float: right;
     margin: 0.25rem 0 1rem 1.5rem;
   }
 
-  /* Each new section starts below the image */
-  .story :global(h3) {
-    clear: both;
+  /* Image on the left, text flows around it on the right */
+  .story :global(img.float-left) {
+    float: left;
+    margin: 0.25rem 1.5rem 1rem 0;
   }
 
-  /* Small screens: no floating, image on its own line */
+  /* Small screens: no floating, images on their own line */
   @media (max-width: 600px) {
-    .story :global(img) {
+    .story :global(img.float-right),
+    .story :global(img.float-left) {
       float: none;
       display: block;
       width: 100%;
       max-width: 280px;
       margin: 1.5rem auto;
     }
+  }
   }
 </style>

@@ -6,9 +6,9 @@ I guess you could say I was spoiled with technology as a kid.
 
 My father was Head of Automation at Rijkswaterstaat in Arnhem, responsible for the acquisition of computers for the organisation. That meant our house regularly became a testing ground for the latest hardware. Prototype computers, experimental machines and all sorts of technology found their way into our home long before they became mainstream.
 
-![Atari home computer with cassette program recorder](/images/atari.png)
-
 Naturally, I couldn't resist exploring them.
+
+<img class="float-right" src="/images/atari.png" alt="Atari home computer with cassette program recorder" />
 
 I started programming at a young age, even on an <mark>Atari</mark> connected to a rather peculiar little tape recorder that stored my code. One of my early creations was a game featuring a caterpillar that ate little dots and grew longer with every bite. Simple? Absolutely. Fascinating? Without a doubt.
 
@@ -35,6 +35,8 @@ In 2023, health reasons meant I had to temporarily step away from flying. Rather
 What initially seemed like a setback eventually opened the door to something I had wanted to explore for years.
 
 Through a German vocational reintegration programme (Teilhabe am Arbeitsleben), I found the opportunity to pursue formal training as a Software Developer.
+
+<img class="float-left" src="/images/gameoflife.png" alt="John Conways Game of Life" />
 
 And here I am, back where my curiosity first began.
 
