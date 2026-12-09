@@ -1,0 +1,237 @@
+---
+import { getLangFromUrl, useTranslations, localizePath } from '../i18n/ui';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+
+---
+
+<section class="atc">
+  <p class="eyebrow">ATC</p>
+  <h1 class="title">{t('atc.title')}</h1>
+  <p class="intro">{t('atc.intro')}</p>
+
+  <div class="atc-grid">
+    <form class="atc-form" action="/contact.php" method="post">
+      <input type="hidden" name="lang" value={lang}/>
+
+      <div class="field">
+        <label for="callsign">Callsign <span>{t('atc.name')}</span></label>
+        <input id="callsign" name="name" type="text" required autocomplete="name" />
+      </div>
+
+      <div class="field">
+        <label for="frequency">Frequency <span>{t('atc.email')}</span></label>
+        <input id="frequency" name="email" type="email" required autocomplete="email" />
+      </div>
+
+      <div class="field">
+        <label for="message">Message <span>{t('atc.message')}</span></label>
+        <textarea id="message" name="message" rows="6" required></textarea>
+      </div>
+
+      <!-- Honeypot: invisible to people, spam bots fill it in -->
+      <div class="honeypot" aria-hidden="true">
+        <label for="website">Website</label>
+        <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+      </div>
+
+      <p class="privacy">{t('atc.privacy')}</p>
+
+      <button type="submit" class="button">Transmit</button>
+
+      <p class="form-status status-sent" hidden>{t('atc.sent')}</p>
+      <p class="form-status status-error" hidden>{t('atc.error')}</p>
+    </form>
+
+    <aside class="atc-direct">
+      <h2 class="direct-title">{t('atc.direct')}</h2>
+      <ul class="direct-list">
+        <li><a href="https://github.com/AnjaBoin" target="_blank" rel="noopener">GitHub →</a></li>
+        <li><a href="https://www.linkedin.com/in/anjaboin/" target="_blank" rel="noopener">LinkedIn →</a></li>
+      </ul>
+    </aside>
+  </div>
+</section>
+
+<style>
+  .atc {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 5rem 2rem;
+  }
+
+  .eyebrow {
+    margin: 0 0 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--color-caution);
+  }
+
+  .title {
+    margin: 0;
+    font-size: clamp(2rem, 5vw, 3rem);
+  }
+
+  .intro {
+    max-width: 60ch;
+    margin: 1rem 0 3rem;
+    font-size: 1.1rem;
+    color: var(--color-muted);
+  }
+
+  /* Form on the left, direct links on the right */
+  .atc-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 3rem;
+    align-items: start;
+  }
+
+  .atc-form {
+    padding: 2rem;
+    background-color: var(--color-panel);
+    border: 1px solid rgba(34, 211, 238, 0.2);
+    border-radius: 6px;
+  }
+
+  .field {
+    margin-bottom: 1.5rem;
+  }
+
+  .field label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--color-armed);
+  }
+
+  .field label span {
+    margin-left: 0.5rem;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--color-muted);
+  }
+
+  .field input,
+  .field textarea {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0.75rem 1rem;
+    background-color: var(--color-bg);
+    border: 1px solid rgba(34, 211, 238, 0.3);
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    color: var(--color-text);
+    caret-color: var(--color-active);
+  }
+
+  .field textarea {
+    resize: vertical;
+  }
+
+  /* Airbus logic: the field you are typing in becomes active (green) */
+  .field input:focus,
+  .field textarea:focus {
+    outline: none;
+    border-color: var(--color-active);
+    box-shadow: 0 0 0 1px var(--color-active);
+  }
+
+  /* Hidden from people, but still in the HTML for bots */
+  .honeypot {
+    position: absolute;
+    left: -9999px;
+  }
+
+  .privacy {
+    margin: 0 0 1.5rem;
+    font-size: 0.85rem;
+    color: var(--color-muted);
+  }
+
+  .button {
+    padding: 0.75rem 2rem;
+    background-color: var(--color-armed);
+    border: 1px solid var(--color-armed);
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--color-bg);
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s;
+  }
+
+  .button:hover,
+  .button:focus-visible {
+    background-color: var(--color-active);
+    border-color: var(--color-active);
+  }
+
+  .form-status {
+    margin: 1.5rem 0 0;
+    font-family: var(--font-mono);
+  }
+
+  .status-sent {
+    color: var(--color-active);
+  }
+
+  .status-error {
+    color: #F87171;
+  }
+
+  /* Direct links */
+  .direct-title {
+    margin: 0 0 1rem;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--color-text);
+  }
+
+  .direct-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-mono);
+  }
+
+  .direct-list li {
+    margin-bottom: 0.75rem;
+  }
+
+  .direct-list a {
+    color: var(--color-armed);
+    text-decoration: none;
+  }
+
+  .direct-list a:hover {
+    color: var(--color-active);
+  }
+
+  /* Small screens: links below the form */
+  @media (max-width: 800px) {
+    .atc-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  // Show the result after the PHP script sends the visitor back (?status=sent or ?status=error)
+  const status = new URLSearchParams(window.location.search).get('status');
+
+  if (status === 'sent' || status === 'error') {
+    const message = document.querySelector<HTMLElement>(`.status-${status}`);
+    if (message) message.hidden = false;
+  }
+</script>

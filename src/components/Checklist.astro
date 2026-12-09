@@ -1,0 +1,185 @@
+---
+import { checklist } from '../data/checklist';
+import { getLangFromUrl, useTranslations } from '../i18n/ui';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+
+// Status words, in English like a real cockpit checklist
+const statusLabels = {
+  checked: 'CHECKED',
+  recurrent: 'RECURRENT',
+  pending: 'PENDING',
+};
+
+// Running number over all items, used to check them off one by one
+let itemIndex = 0;
+---
+
+<section class="checklist">
+  <p class="eyebrow">Checklist</p>
+  <h1 class="title">{t('checklist.title')}</h1>
+  <p class="intro">{t('checklist.intro')}</p>
+
+  <!-- Legend: what the three statuses mean -->
+  <ul class="legend">
+    <li><span class="status-checked">CHECKED</span> {t('legend.checked')}</li>
+    <li><span class="status-recurrent">RECURRENT</span> {t('legend.recurrent')}</li>
+    <li><span class="status-pending">PENDING</span> {t('legend.pending')}</li>
+  </ul>
+
+  <div class="sections">
+    {checklist.map((section) => (
+      <div class="section">
+        <h2 class="section-title">{section.title[lang]}</h2>
+        <ul class="items">
+          {section.items.map((item) => (
+            <li class="item" style={`--i: ${itemIndex++}`}>
+              <span class="item-name">
+                {typeof item.name === 'string' ? item.name : item.name[lang]}
+              </span>
+              <span class="item-dots" aria-hidden="true"></span>
+              <span class={`item-status status-${item.status}`}>
+                {statusLabels[item.status as keyof typeof statusLabels]}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .checklist {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 5rem 2rem;
+  }
+
+  .eyebrow {
+    margin: 0 0 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--color-caution);
+  }
+
+  .title {
+    margin: 0;
+    font-size: clamp(2rem, 5vw, 3rem);
+  }
+
+  .intro {
+    max-width: 60ch;
+    margin: 1rem 0 2rem;
+    font-size: 1.1rem;
+    color: var(--color-muted);
+  }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 2rem;
+    margin: 0 0 3rem;
+    padding: 0;
+    list-style: none;
+    font-size: 0.9rem;
+    color: var(--color-muted);
+  }
+
+  .legend span {
+    margin-right: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+  }
+
+  /* Sections side by side when there is room */
+  .sections {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+    gap: 2rem;
+  }
+
+  .section {
+    padding: 1.5rem 1.75rem;
+    background-color: var(--color-panel);
+    border: 1px solid rgba(34, 211, 238, 0.2);
+    border-radius: 6px;
+  }
+
+  .section-title {
+    margin: 0 0 1.25rem;
+    padding-bottom: 0.75rem;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--color-text);
+    border-bottom: 1px solid rgba(34, 211, 238, 0.2);
+  }
+
+  .items {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* One checklist line: name ....... STATUS */
+  .item {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+  }
+
+  .item-dots {
+    flex: 1;
+    min-width: 1.5rem;
+    border-bottom: 2px dotted rgba(139, 152, 169, 0.4);
+    transform: translateY(-4px);
+  }
+
+  .item-status {
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    /* Statuses appear one by one, like working through a checklist */
+    animation: check-off 0.3s ease-out both;
+    animation-delay: calc(var(--i) * 120ms + 300ms);
+  }
+
+  @keyframes check-off {
+    from {
+      opacity: 0;
+      transform: translateX(-6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  /* Status colours */
+  .status-checked {
+    color: var(--color-active);
+  }
+
+  .status-recurrent {
+    color: var(--color-caution);
+  }
+
+  .status-pending {
+    color: var(--color-armed);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .item-status {
+      animation: none;
+    }
+  }
+</style>
