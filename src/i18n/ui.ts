@@ -39,6 +39,8 @@ export const ui = {
     'atc.sent': 'Clearance received. Standby for reply. ✈ Danke für deine Nachricht!',
     'atc.error': 'Say again? Die Nachricht konnte nicht gesendet werden. Bitte versuche es später noch einmal.',
     'atc.direct': 'Direkter Kontakt',
+    'privacy.title': 'Datenschutzerklärung',
+    'footer.privacy': 'Datenschutz',
   },
   en: {
     'nav.preflight': 'About me',
@@ -70,6 +72,8 @@ export const ui = {
     'atc.sent': 'Clearance received. Standby for reply. ✈ Thank you for your message!',
     'atc.error': 'Say again? Your message could not be sent. Please try again later.',
     'atc.direct': 'Direct contact',
+    'privacy.title': 'Privacy policy',
+    'footer.privacy': 'Privacy',
   },
   nl: {
     'nav.preflight': 'Over mij',
@@ -101,6 +105,8 @@ export const ui = {
     'atc.sent': 'Clearance received. Standby for reply. ✈ Bedankt voor je bericht!',
     'atc.error': 'Say again? Je bericht kon niet worden verstuurd. Probeer het later nog eens.',
     'atc.direct': 'Direct contact',
+    'privacy.title': 'Privacyverklaring',
+    'footer.privacy': 'Privacy',
   },
 } as const;
 

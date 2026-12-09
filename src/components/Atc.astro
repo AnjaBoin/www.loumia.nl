@@ -36,7 +36,9 @@ const t = useTranslations(lang);
         <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
       </div>
 
-      <p class="privacy">{t('atc.privacy')}</p>
+        <p class="privacy">
+        {t('atc.privacy')} <a href={localizePath(lang, '/privacy')}>{t('footer.privacy')}</a>
+      </p>
 
       <button type="submit" class="button">Transmit</button>
 
@@ -223,6 +225,10 @@ const t = useTranslations(lang);
     .atc-grid {
       grid-template-columns: 1fr;
     }
+  }
+
+    .privacy a {
+    color: var(--color-armed);
   }
 </style>
 

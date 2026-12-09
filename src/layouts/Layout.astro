@@ -4,6 +4,7 @@ import '../styles/global.css';
 import '@fontsource/inter';
 import '@fontsource/jetbrains-mono';
 import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
 
 // Props passed in by each page; German is the default language
 const { title, lang = 'de' } = Astro.props;
@@ -22,6 +23,7 @@ const { title, lang = 'de' } = Astro.props;
 <main>
   <slot />
 </main>
+<Footer />
 <script>
       // Easter egg for developers who open the browser console
       console.log(

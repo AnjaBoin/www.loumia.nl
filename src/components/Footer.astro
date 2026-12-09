@@ -1,0 +1,42 @@
+---
+import { getLangFromUrl, useTranslations, localizePath } from '../i18n/ui';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+
+// Always the current year, no need to update it every January
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <p class="footer-text">© {year} Anja Boin · From cockpit to code</p>
+  <a href={localizePath(lang, '/privacy')} class="footer-link">{t('footer.privacy')}</a>
+</footer>
+
+<style>
+  .site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.5rem 2rem;
+    border-top: 1px solid rgba(34, 211, 238, 0.2);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--color-muted);
+  }
+
+  .footer-text {
+    margin: 0;
+  }
+
+  .footer-link {
+    color: var(--color-armed);
+    text-decoration: none;
+  }
+
+  .footer-link:hover {
+    color: var(--color-active);
+  }
+</style>
