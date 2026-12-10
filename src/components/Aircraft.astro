@@ -76,15 +76,21 @@
   }
 
 
+    /* Normal takeoff: roll, rotate, climb out, no loop */
   .aircraft-button.is-flying .flight {
-    animation: flight var(--flight-duration) linear;
+    animation: flight-takeoff var(--flight-duration) linear;
   }
 
   .aircraft-button.is-flying .pitch {
     animation: pitch var(--flight-duration) linear;
   }
 
-  .aircraft-button.is-flying .loop {
+  /* Only with the "loop" command: hold position and fly the loop */
+  .aircraft-button.is-flying.with-loop .flight {
+    animation: flight var(--flight-duration) linear;
+  }
+
+  .aircraft-button.is-flying.with-loop .loop {
     animation: loop var(--flight-duration) linear;
   }
 
@@ -178,12 +184,69 @@
     }
   }
 
+    /* Normal takeoff: one continuous climb out, then reappear on the runway */
+  @keyframes flight-takeoff {
+    0% {
+      transform: translate(0, 0);
+      opacity: 1;
+      animation-timing-function: ease-in;
+    }
+    30% {
+      transform: translate(70%, 0);
+      animation-timing-function: linear;
+    }
+    84% {
+      transform: translate(300%, -230%);
+      opacity: 1;
+    }
+    88% {
+      transform: translate(330%, -255%);
+      opacity: 0;
+    }
+    92% {
+      transform: translate(0, 0);
+      opacity: 0;
+    }
+    100% {
+      transform: translate(0, 0);
+      opacity: 1;
+    }
+  }
+
+    /* Reduced motion: a calm fade instead of the loop, unless the loop was asked for explicitly */
   @media (prefers-reduced-motion: reduce) {
-    .aircraft-button.is-flying + .runway,
-    .aircraft-button.is-flying .flight,
-    .aircraft-button.is-flying .pitch,
-    .aircraft-button.is-flying .loop {
+    .aircraft-button.is-flying:not(.force-motion) .pitch,
+    .aircraft-button.is-flying:not(.force-motion) .loop,
+    .aircraft-button.is-flying:not(.force-motion) + .runway {
       animation: none;
+    }
+
+    .aircraft-button.is-flying:not(.force-motion) .flight {
+      animation: gentle-departure 16s ease-in-out;
+    }
+  }
+
+    /* Calm taxi along the runway: straight, slow, no rotation */
+  @keyframes gentle-departure {
+    0% {
+      opacity: 1;
+      transform: translate(0, 0);
+    }
+    70% {
+      opacity: 1;
+      transform: translate(60%, 0);
+    }
+    85% {
+      opacity: 0;
+      transform: translate(70%, 0);
+    }
+    86% {
+      opacity: 0;
+      transform: translate(0, 0);
+    }
+    100% {
+      opacity: 1;
+      transform: translate(0, 0);
     }
   }
 </style>
@@ -191,15 +254,17 @@
 <script>
   // Start the flight on click, then reset so the next flight can start
   const aircraft = document.querySelector('.aircraft-button');
+  const flight = aircraft?.querySelector('.flight');
 
-  if (aircraft) {
+  if (aircraft && flight) {
     aircraft.addEventListener('click', () => {
       aircraft.classList.add('is-flying');
     });
 
+    // Reset when the movement of the aircraft has ended, whichever animation was played
     aircraft.addEventListener('animationend', (event) => {
-      if (event.animationName.includes('flight')) {
-        aircraft.classList.remove('is-flying');
+      if (event.target === flight) {
+        aircraft.classList.remove('is-flying', 'force-motion', 'with-loop');
       }
     });
   }

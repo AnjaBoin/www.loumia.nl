@@ -16,11 +16,13 @@ const texts = {
       'checklist  Meine Fähigkeiten',
       'atc        Kontakt',
       'takeoff    Startfreigabe für das Flugzeug',
+      'loop       Das Flugzeug macht eine Rolle',
       'clear      Bildschirm leeren',
     ],
     whoami: 'Anja Boin – Pilotin und angehende Fachinformatikerin für Anwendungsentwicklung. From cockpit to code.',
     navigating: 'Kurs auf',
     takeoff: 'Cleared for takeoff! ✈',
+    loop: 'Hier kommt die echte Arbeit',
     noAircraft: 'Kein Flugzeug auf dieser Seite. Versuch es auf der Startseite.',
     unknown: 'Say again? Befehl nicht erkannt. Tippe "help".',
     sudo: 'Zugang verboten! Am Steuer sitzt hier nur die Kapitänin.',
@@ -37,11 +39,13 @@ const texts = {
       'checklist  My skills',
       'atc        Contact',
       'takeoff    Clear the aircraft for takeoff',
+      'loop       The aircraft makes a roll',
       'clear      Clear the screen',
     ],
     whoami: 'Anja Boin – pilot and aspiring application developer. From cockpit to code.',
     navigating: 'Heading to',
     takeoff: 'Cleared for takeoff! ✈',
+    loop: 'This is the real work',
     noAircraft: 'No aircraft on this page. Try the homepage.',
     unknown: 'Say again? Command not recognised. Type "help".',
     sudo: 'Permission denied. Only the captain flies this one.',
@@ -58,11 +62,13 @@ const texts = {
       'checklist  Mijn vaardigheden',
       'atc        Contact',
       'takeoff    Geef het vliegtuig toestemming om te starten',
+      'loop       Het vliegtuig maakt een looping',
       'clear      Scherm leegmaken',
     ],
     whoami: 'Anja Boin – piloot en aankomend applicatieontwikkelaar. From cockpit to code.',
     navigating: 'Koers naar',
     takeoff: 'Cleared for takeoff! ✈',
+    loop:    'Dit is het echte werk',
     noAircraft: 'Geen vliegtuig op deze pagina. Probeer de homepage.',
     unknown: 'Say again? Commando niet herkend. Typ "help".',
     sudo: 'Toegang verboden! Alleen de gezagvoerder heeft toestemming om hier te vliegen.',
@@ -86,6 +92,10 @@ const config = {
     'There are old pilots and there are bold pilots, but there are no old, bold pilots.',
     'Trust your instruments, especially when you are in the clouds. The same goes for your debugger.',
     'Always leave yourself a way out.',
+    'The only time you have too much fuel is wenn the airplane is on fire.',
+    'Learn from the mistakes of others. You will not live long enough to make all of them yourself.',
+    'Always leave yourself a way out.',
+    'If you can walk away from a landing, it was a good landing.',
   ],
   eggImage: '/images/easter-egg.png',
 };
@@ -307,16 +317,31 @@ const config = {
         print(`"${saying}"`, 'success');
         printImage(config.eggImage, 'Easter egg');
       },
+      loop: () => {
+        const aircraft = document.querySelector<HTMLButtonElement>('.aircraft-button');
+        if (aircraft) {
+          print(config.text.takeoff, 'success');
+          // Explicit request: always fly the full loop, even with reduced motion
+          aircraft.classList.add('force-motion', 'with-loop');
+          aircraft.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          aircraft.click();
+        } else {
+          print(config.text.noAircraft, 'error');
+        }
+      },
     };
 
-    // Hidden alias: "loop" does the same as "takeoff"
-    commands.loop = commands.takeoff;
+    // Hidden alias: "hallo" does the same as "hello"
     commands['easter-egg'] = commands.easteregg;
     commands.egg = commands.easteregg;
     commands.navigate = commands.navigating;
     commands.hallo = commands.hello;
     commands.hi = commands.hello;
     commands.howdy = commands.hello;
+    commands.looping = commands.loop;
+    commands.roll = commands.loop;
+    commands.start = commands.takeoff;
+    commands.fly = commands.takeoff;
 
     print(config.text.welcome, 'system');
 
