@@ -12,7 +12,12 @@ const contentFile = contentFiles[`../content/projects/${project.slug}/${lang}.md
 const Content = contentFile?.Content;
 ---
 
-<article class="project">
+  <!-- Lightbox: shows an image from the project text at full size -->
+  <dialog class="lightbox" aria-label="Enlarged image">
+    <img class="lightbox-image" src="" alt="" />
+  </dialog>
+
+<article class="project" id="top">
   <a href={localizePath(lang, '/logbook')} class="back-link">{t('project.back')}</a>
 
   <p class="eyebrow">Flight {project.flight}</p>
@@ -44,6 +49,13 @@ const Content = contentFile?.Content;
       <Content />
     </div>
   )}
+
+<!-- Navigation at the bottom of the page -->
+  <nav class="project-footer-nav" aria-label="Project navigation">
+    <a href={localizePath(lang, '/logbook')}>{t('project.back')}</a>
+    <a href="#top">{t('project.top')}</a>
+  </nav>
+
 </article>
 
 <style>
@@ -172,4 +184,101 @@ const Content = contentFile?.Content;
     background: none;
     color: var(--color-magenta);
   }
+
+    /* Two images side by side, e.g. before and after */
+  .project-content :global(.image-pair) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin: 2rem 0 0.5rem;
+  }
+
+  .project-content :global(.image-pair img) {
+    margin: 0;
+  }
+
+  /* Small screens: below each other */
+  @media (max-width: 600px) {
+    .project-content :global(.image-pair) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+    /* Images in the project text can be clicked to enlarge */
+  .project-content :global(img) {
+    cursor: zoom-in;
+  }
+
+  .lightbox {
+    max-width: 95vw;
+    max-height: 95vh;
+    padding: 0;
+    background-color: var(--color-panel);
+    border: 1px solid rgba(34, 211, 238, 0.4);
+    border-radius: 6px;
+    cursor: zoom-out;
+  }
+
+  /* Dark layer behind the enlarged image */
+  .lightbox::backdrop {
+    background-color: rgba(11, 18, 32, 0.85);
+  }
+
+  .lightbox-image {
+    display: block;
+    max-width: 95vw;
+    max-height: 90vh;
+    width: auto;
+    height: auto;
+  }
+
+    /* Bottom navigation: back to the logbook and back to the top */
+  .project-footer-nav {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 4rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(34, 211, 238, 0.2);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+  }
+
+  .project-footer-nav a {
+    color: var(--color-armed);
+    text-decoration: none;
+  }
+
+  .project-footer-nav a:hover {
+    color: var(--color-active);
+  }
   </style>
+
+  <script>
+  // Lightbox: click an image in the project text to see it larger
+  const lightbox = document.querySelector<HTMLDialogElement>('.lightbox');
+  const lightboxImage = lightbox?.querySelector<HTMLImageElement>('.lightbox-image');
+  const images = document.querySelectorAll<HTMLImageElement>('.project-content img');
+
+  if (lightbox && lightboxImage) {
+    images.forEach((image) => {
+      // Make images reachable with the keyboard as well
+      image.tabIndex = 0;
+
+      const open = () => {
+        lightboxImage.src = image.src;
+        lightboxImage.alt = image.alt;
+        lightbox.showModal();
+      };
+
+      image.addEventListener('click', open);
+      image.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') open();
+      });
+    });
+
+    // Any click closes the lightbox again (Esc works automatically)
+    lightbox.addEventListener('click', () => lightbox.close());
+  }
+</script>

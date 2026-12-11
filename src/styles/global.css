@@ -65,3 +65,10 @@ a {
 a:hover {
     color: var(--color-active);
 }
+
+/* Smooth scrolling for links within the page, unless the visitor prefers less motion */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}

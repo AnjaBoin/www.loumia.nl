@@ -41,6 +41,7 @@ export const ui = {
     'atc.direct': 'Direkter Kontakt',
     'privacy.title': 'Datenschutzerklärung',
     'footer.privacy': 'Datenschutz',
+    'project.top': '↑ Nach oben',
   },
   en: {
     'nav.preflight': 'About me',
@@ -74,6 +75,7 @@ export const ui = {
     'atc.direct': 'Direct contact',
     'privacy.title': 'Privacy policy',
     'footer.privacy': 'Privacy',
+    'project.top': '↑ Back to top',
   },
   nl: {
     'nav.preflight': 'Over mij',
@@ -107,6 +109,7 @@ export const ui = {
     'atc.direct': 'Direct contact',
     'privacy.title': 'Privacyverklaring',
     'footer.privacy': 'Privacy',
+    'project.top': '↑ Naar boven',
   },
 } as const;
 
