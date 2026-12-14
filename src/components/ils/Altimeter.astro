@@ -1,0 +1,150 @@
+---
+// Altimeter: two hands (hundreds and thousands of feet) and a digital readout.
+// Only the drawing lives here. The script in IlsGame.astro turns the hands
+// with id="alt-hand-hundreds" and id="alt-hand-thousands" and fills id="alt-readout".
+
+const CENTER = 100;
+
+// Numbers 0 to 9 around the dial (one number = 100 ft, a full turn = 1000 ft)
+const numbers = Array.from({ length: 10 }, (_, i) => {
+  const angle = (i * 36 * Math.PI) / 180; // 360 degrees / 10 numbers = 36 degrees
+  return {
+    value: i,
+    x: CENTER + 68 * Math.sin(angle),
+    y: CENTER - 68 * Math.cos(angle),
+  };
+});
+
+// 50 tick marks (one per 20 ft). Every fifth tick (= every 100 ft) is longer.
+const ticks = Array.from({ length: 50 }, (_, i) => {
+  const angle = (i * 7.2 * Math.PI) / 180; // 360 degrees / 50 ticks = 7.2 degrees
+  const isLong = i % 5 === 0;
+  const inner = isLong ? 80 : 85;
+  const outer = 90;
+  return {
+    x1: CENTER + inner * Math.sin(angle),
+    y1: CENTER - inner * Math.cos(angle),
+    x2: CENTER + outer * Math.sin(angle),
+    y2: CENTER - outer * Math.cos(angle),
+    isLong,
+  };
+});
+---
+
+<svg viewBox="0 0 200 200" class="instrument" role="img" aria-label="Altimeter">
+  <!-- Instrument face -->
+  <circle cx="100" cy="100" r="92" class="face" />
+
+  <!-- Tick marks -->
+  <g>
+    {ticks.map((tick) => (
+      <line
+        x1={tick.x1}
+        y1={tick.y1}
+        x2={tick.x2}
+        y2={tick.y2}
+        class={tick.isLong ? "tick tick-long" : "tick"}
+      />
+    ))}
+  </g>
+
+  <!-- Numbers -->
+  <g>
+    {numbers.map((number) => (
+      <text x={number.x} y={number.y} class="number">{number.value}</text>
+    ))}
+  </g>
+
+  <!-- Labels -->
+  <text x="100" y="72" class="label">ALT</text>
+
+  <!-- Digital readout window -->
+  <rect x="70" y="118" width="60" height="20" rx="3" class="readout-window" />
+  <text x="100" y="132" id="alt-readout" class="readout">2000</text>
+  <text x="100" y="150" class="label">FT</text>
+
+  <!-- Thousands hand: short and wide -->
+  <line id="alt-hand-thousands" x1="100" y1="100" x2="100" y2="58" class="hand hand-thousands" />
+
+  <!-- Hundreds hand: long and thin -->
+  <line id="alt-hand-hundreds" x1="100" y1="100" x2="100" y2="24" class="hand hand-hundreds" />
+
+  <!-- Center cap -->
+  <circle cx="100" cy="100" r="5" class="cap" />
+
+  <!-- Bezel -->
+  <circle cx="100" cy="100" r="92" class="bezel" />
+</svg>
+
+<style>
+  .instrument {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .face {
+    fill: #0b0f14;
+  }
+
+  .bezel {
+    fill: none;
+    stroke: #00d4ff;
+    stroke-width: 3;
+  }
+
+  .tick {
+    stroke: #e0e0e0;
+    stroke-width: 1;
+  }
+
+  .tick-long {
+    stroke-width: 2.5;
+  }
+
+  .number {
+    fill: #e0e0e0;
+    font-family: monospace;
+    font-size: 16px;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+
+  .label {
+    fill: #00d4ff;
+    font-family: monospace;
+    font-size: 12px;
+    text-anchor: middle;
+  }
+
+  .readout-window {
+    fill: #000;
+    stroke: #00d4ff;
+    stroke-width: 1;
+  }
+
+  .readout {
+    fill: #3dff6e; /* green = active value */
+    font-family: monospace;
+    font-size: 14px;
+    text-anchor: middle;
+  }
+
+  .hand {
+    stroke-linecap: round;
+  }
+
+  .hand-thousands {
+    stroke: #ffb000;
+    stroke-width: 7;
+  }
+
+  .hand-hundreds {
+    stroke: #ffffff;
+    stroke-width: 3;
+  }
+
+  .cap {
+    fill: #ffb000;
+  }
+</style>

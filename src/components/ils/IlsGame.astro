@@ -2,127 +2,64 @@
 // ILS approach mini-game
 // Goal: keep both needles centered by "flying towards the needle".
 // Idea by my son Chris :-)
+//
+// This file holds the game logic (script) and the buttons.
+// The instruments are separate components: they only contain the drawing.
+import OutsideView from "./OutsideView.astro";
+import IlsInstrument from "./IlsInstrument.astro";
+import Altimeter from "./Altimeter.astro";
+import { getLangFromUrl, useTranslations } from "../../i18n/ui";
+
+// Current language, taken from the URL
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+
+// Texts the script needs while playing. They are passed to the script
+// as JSON in a data attribute, because the script runs in the browser
+// and cannot call t() itself.
+const scriptTexts = {
+  inProgress: t("ils.inProgress"),
+  landed: t("ils.landed"),
+  goAroundDeflection: t("ils.goAroundDeflection"),
+  goAroundScore: t("ils.goAroundScore"),
+  levels: {
+    beginner: t("ils.beginner"),
+    intermediate: t("ils.intermediate"),
+    professional: t("ils.professional"),
+  },
+};
 ---
 
-<div class="ils-game">
+<div class="ils-game" id="ils-game" data-texts={JSON.stringify(scriptTexts)}>
   <!-- Outside view: the runway seen through the cockpit window -->
-  <svg viewBox="0 0 300 180" class="ils-outside" role="img" aria-label="Runway ahead">
-    <defs>
-      <linearGradient id="ils-sky" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#0d2a52" />
-        <stop offset="100%" stop-color="#4a8fd4" />
-      </linearGradient>
-      <linearGradient id="ils-ground" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#5a4128" />
-        <stop offset="100%" stop-color="#2e201" />
-      </linearGradient>
-    </defs>
+  <OutsideView />
 
-    <!-- Sky fills the whole view, so it is still there when the ground drops away -->
-    <rect x="0" y="0" width="300" height="180" fill="url(#ils-sky)" />
-
-    <!-- The world: ground, horizon and runway.
-         During a go-around JavaScript moves this whole group down (nose up). -->
-    <g id="world">
-    <rect x="0" y="70" width="300" height="110" fill="url(#ils-ground)" />
-    <line x1="0" y1="70" x2="300" y2="70" class="horizon" />
-
-    <!-- The runway. Drawn around (0,0) = center of the far end.
-         JavaScript moves and scales this whole group. -->
-    <g id="runway">
-      <!-- Runway surface: narrow far away, wide close by (perspective) -->
-      <polygon points="-4,0 4,0 20,40 -20,40" class="runway-surface" />
-
-      <!-- Dashed centerline -->
-      <line x1="0" y1="2" x2="0" y2="37" class="runway-centerline" />
-
-      <!-- Threshold markings ("piano keys") -->
-      <g class="runway-threshold">
-        <rect x="-16" y="37" width="2" height="2.5" />
-        <rect x="-12" y="37" width="2" height="2.5" />
-        <rect x="-8" y="37" width="2" height="2.5" />
-        <rect x="6" y="37" width="2" height="2.5" />
-        <rect x="10" y="37" width="2" height="2.5" />
-        <rect x="14" y="37" width="2" height="2.5" />
-      </g>
-
-      <!-- Approach lights in front of the runway -->
-      <g class="approach-lights">
-        <circle cx="0" cy="43" r="0.7" />
-        <circle cx="0" cy="46" r="0.7" />
-        <circle cx="0" cy="49" r="0.7" />
-        <circle cx="0" cy="52" r="0.7" />
-        <circle cx="0" cy="55" r="0.7" />
-        <rect x="-8" y="48.6" width="16" height="0.8" />
-      </g>
-    </g>
-    </g> <!-- end of world -->
-  </svg>
-
-  <svg viewBox="0 0 200 200" class="ils-instrument" role="img" aria-label="ILS instrument">
-    <defs>
-      <!-- Everything inside this circle stays visible, the rest is cut off -->
-      <clipPath id="ils-clip">
-        <circle cx="100" cy="100" r="90" />
-      </clipPath>
-    </defs>
-
-    <!-- Instrument face (later you can replace this with an <image>) -->
-    <circle cx="100" cy="100" r="92" class="face" />
-
-    <!-- Localizer scale: horizontal dots, 20 units apart -->
-    <g class="dots">
-      <circle cx="60" cy="100" r="3" />
-      <circle cx="80" cy="100" r="3" />
-      <circle cx="120" cy="100" r="3" />
-      <circle cx="140" cy="100" r="3" />
-    </g>
-
-    <!-- Glideslope scale: vertical dots, 20 units apart -->
-    <g class="dots">
-      <circle cx="100" cy="60" r="3" />
-      <circle cx="100" cy="80" r="3" />
-      <circle cx="100" cy="120" r="3" />
-      <circle cx="100" cy="140" r="3" />
-    </g>
-
-    <!-- The two needles (moved by JavaScript) -->
-    <g clip-path="url(#ils-clip)">
-      <line id="loc-needle" class="needle" x1="100" y1="20" x2="100" y2="180" />
-      <line id="gs-needle" class="needle" x1="20" y1="100" x2="180" y2="100" />
-    </g>
-
-    <!-- Fixed aircraft symbol in the center -->
-    <g class="aircraft">
-      <line x1="78" y1="100" x2="92" y2="100" />
-      <line x1="108" y1="100" x2="122" y2="100" />
-      <rect x="97" y="97" width="6" height="6" />
-    </g>
-
-    <!-- Bezel on top, so the needles disappear neatly under the edge -->
-    <circle cx="100" cy="100" r="92" class="bezel" />
-  </svg>
+  <!-- Instrument panel -->
+  <div class="ils-panel">
+    <IlsInstrument />
+    <Altimeter />
+  </div>
 
   <div class="ils-readout">
     <span>TIME <strong id="ils-time">30</strong></span>
     <span>ON PROFILE <strong id="ils-score">0%</strong></span>
   </div>
 
-  <p id="ils-status" class="ils-status">Choose your level, then fly towards the needles with the arrow keys.</p>
+  <p id="ils-status" class="ils-status">{t("ils.intro")}</p>
 
   <!-- Level buttons: each one starts the game with its own wind -->
   <div class="ils-levels">
-    <button class="ils-button" type="button" data-level="beginner">Beginner</button>
-    <button class="ils-button" type="button" data-level="intermediate">Intermediate</button>
-    <button class="ils-button" type="button" data-level="professional">Professional</button>
+    <button class="ils-button" type="button" data-level="beginner">{t("ils.beginner")}</button>
+    <button class="ils-button" type="button" data-level="intermediate">{t("ils.intermediate")}</button>
+    <button class="ils-button" type="button" data-level="professional">{t("ils.professional")}</button>
   </div>
 
   <!-- On-screen controls for phones and tablets -->
-  <div class="ils-controls" aria-label="Flight controls">
-    <button type="button" data-dir="up" aria-label="Fly up">▲</button>
-    <button type="button" data-dir="left" aria-label="Fly left">◀</button>
-    <button type="button" data-dir="right" aria-label="Fly right">▶</button>
-    <button type="button" data-dir="down" aria-label="Fly down">▼</button>
+  <div class="ils-controls" aria-label={t("ils.controls")}>
+    <button type="button" data-dir="up" aria-label={t("ils.flyUp")}>▲</button>
+    <button type="button" data-dir="left" aria-label={t("ils.flyLeft")}>◀</button>
+    <button type="button" data-dir="right" aria-label={t("ils.flyRight")}>▶</button>
+    <button type="button" data-dir="down" aria-label={t("ils.flyDown")}>▼</button>
   </div>
 </div>
 
@@ -139,9 +76,17 @@
   const HORIZON_Y = 70;         // y of the horizon in the outside view
   const VIEW_CENTER_X = 150;    // middle of the outside view
   const RUNWAY_START_SCALE = 0.4; // runway size far away
-  const RUNWAY_END_SCALE = 5;     // runway size at the end of the approach
+  const RUNWAY_END_SCALE = 3;     // runway size at the end: threshold just above the bottom edge
   const RUNWAY_SHIFT_X = 20;    // sideways shift per dot of localizer deviation
   const RUNWAY_SHIFT_Y = 10;    // up/down shift per dot of glideslope deviation
+
+  // Altimeter
+  const START_ALTITUDE = 2000;   // feet at the start of the approach
+  const DECISION_ALTITUDE = 200; // feet at the end of the approach (minimums)
+  const FEET_PER_DOT = 60;       // one dot too high on the glideslope = 60 ft higher
+  const GO_AROUND_CLIMB = 150;   // feet per second the altimeter climbs during a go-around
+  const TOUCHDOWN_RATE = 120;    // feet per second the altimeter drops after "Landed!"
+  const TOUCHDOWN_EXTRA_SCALE = 1.6; // runway grows this much more until touchdown, so the markings pass below
 
   // Go-around: how fast the world drops out of view, and when it is gone
   const GO_AROUND_ACCELERATION = 70; // bigger = faster pitch-up
@@ -156,16 +101,26 @@
   // turbulence: strength of the small random bumps
   type Level = "beginner" | "intermediate" | "professional";
 
-  const LEVELS: Record<Level, { label: string; maxWind: number; windChange: number; turbulence: number }> = {
-    beginner:     { label: "Beginner",     maxWind: 0.3, windChange: 0.8, turbulence: 0.4 },
-    intermediate: { label: "Intermediate", maxWind: 0.6, windChange: 1.5, turbulence: 0.8 },
-    professional: { label: "Professional", maxWind: 1.0, windChange: 2.5, turbulence: 1.4 },
+  const LEVELS: Record<Level, { maxWind: number; windChange: number; turbulence: number }> = {
+    beginner:     { maxWind: 0.3, windChange: 0.8, turbulence: 0.4 },
+    intermediate: { maxWind: 0.6, windChange: 1.5, turbulence: 0.8 },
+    professional: { maxWind: 1.0, windChange: 2.5, turbulence: 1.4 },
   };
+
+  // --- Texts in the current language (from the data attribute, see the top of this file) ---
+  const gameElement = document.getElementById("ils-game")!;
+  const texts = JSON.parse(gameElement.dataset.texts ?? "{}");
+
+  // Fill in placeholders: format("Landed! {score}%", { score: 87 }) -> "Landed! 87%"
+  function format(template: string, values: Record<string, string | number>): string {
+    return template.replace(/\{(\w+)\}/g, (match, key) => String(values[key] ?? match));
+  }
 
   // --- State ---
   type Direction = "up" | "down" | "left" | "right";
 
   let currentLevel = LEVELS.intermediate; // set by the level button
+  let currentLevelName = "";              // translated name of the level, for the messages
 
   let locDeviation = 0;   // localizer needle: + = right of center, - = left
   let gsDeviation = 0;    // glideslope needle: + = below center, - = above
@@ -177,8 +132,11 @@
   let isRunning = false;
   let lastTimestamp: number | null = null;
 
+  let altitude = START_ALTITUDE; // current altitude in feet
+
   let isGoingAround = false;  // true while the go-around animation plays
   let goAroundOffset = 0;     // how far the world has dropped (SVG units)
+  let touchdownScale = 0;     // extra runway size during the touchdown
 
   // Which control is pressed right now
   const keys: Record<Direction, boolean> = { up: false, down: false, left: false, right: false };
@@ -193,6 +151,9 @@
 
   // --- Get elements from the page ---
   const world = document.getElementById("world")!;
+  const altHundredsHand = document.getElementById("alt-hand-hundreds")!;
+  const altThousandsHand = document.getElementById("alt-hand-thousands")!;
+  const altReadout = document.getElementById("alt-readout")!;
   const runway = document.getElementById("runway")!;
   const locNeedle = document.getElementById("loc-needle")!;
   const gsNeedle = document.getElementById("gs-needle")!;
@@ -240,13 +201,15 @@
     }
 
     // The runway grows slowly at first and faster near the end (progress squared)
-    const scale = RUNWAY_START_SCALE + (RUNWAY_END_SCALE - RUNWAY_START_SCALE) * progress * progress;
+    const scale =
+      RUNWAY_START_SCALE + (RUNWAY_END_SCALE - RUNWAY_START_SCALE) * progress * progress + touchdownScale;
 
     // Closer to the runway, a deviation looks bigger
     const closeness = 1 + progress;
 
-    // Needle right -> runway right. Needle below (we are too high) -> runway lower. Runway never above the horizon.
+    // Needle right -> runway right. Needle below (we are too high) -> runway lower.
     const x = VIEW_CENTER_X + shiftX * closeness;
+    // The runway can never be above the horizon
     const y = Math.max(HORIZON_Y, HORIZON_Y + shiftY * closeness);
 
     runway.setAttribute("transform", `translate(${x} ${y}) scale(${scale})`);
@@ -262,7 +225,9 @@
     if (reduceMotion) {
       // No animation: the runway is simply gone
       goAroundOffset = GO_AROUND_END;
+      altitude += 200;
       drawRunway();
+      drawAltimeter();
       isGoingAround = false;
       return;
     }
@@ -280,7 +245,9 @@
       // Accelerating drop: slow at first, then faster (like pitching up)
       goAroundTime += dt;
       goAroundOffset = GO_AROUND_ACCELERATION * goAroundTime * goAroundTime;
+      altitude += GO_AROUND_CLIMB * dt; // climbing away
       drawRunway();
+      drawAltimeter();
 
       if (goAroundOffset < GO_AROUND_END) {
         requestAnimationFrame(step);
@@ -292,8 +259,22 @@
     requestAnimationFrame(step);
   }
 
+  function drawAltimeter() {
+    // Hundreds hand: one full turn per 1000 ft
+    const hundredsAngle = ((altitude % 1000) / 1000) * 360;
+    // Thousands hand: one full turn per 10,000 ft
+    const thousandsAngle = ((altitude % 10000) / 10000) * 360;
+
+    altHundredsHand.setAttribute("transform", `rotate(${hundredsAngle} 100 100)`);
+    altThousandsHand.setAttribute("transform", `rotate(${thousandsAngle} 100 100)`);
+
+    // Digital readout, rounded to 10 ft
+    altReadout.textContent = (Math.round(altitude / 10) * 10).toString();
+  }
+
   function draw() {
     drawRunway();
+    drawAltimeter();
 
     // Move the needles: deviation in dots x size of one dot
     locNeedle.setAttribute("transform", `translate(${locDeviation * DOT_SIZE} 0)`);
@@ -332,6 +313,12 @@
     elapsed += dt;
     timeLeft -= dt;
 
+    // 6. Altitude: follows the glide path down to the decision altitude.
+    //    Needle below center (+) means we are too high, so we add feet.
+    const progress = clamp(elapsed / APPROACH_TIME, 0, 1);
+    const profileAltitude = START_ALTITUDE - (START_ALTITUDE - DECISION_ALTITUDE) * progress;
+    altitude = Math.max(0, profileAltitude + gsDeviation * FEET_PER_DOT);
+
     const locOnProfile = Math.abs(locDeviation) <= ON_PROFILE_LIMIT;
     const gsOnProfile = Math.abs(gsDeviation) <= ON_PROFILE_LIMIT;
     if (locOnProfile && gsOnProfile) {
@@ -365,12 +352,55 @@
     requestAnimationFrame(gameLoop);
   }
 
+  function playTouchdown() {
+    // After a good approach: descend from the decision altitude to the runway
+    isGoingAround = true; // reuse the flag, so a new game stops this animation
+    const flareAltitude = altitude; // altitude at the moment of "Landed!"
+
+    if (reduceMotion) {
+      altitude = 0;
+      touchdownScale = TOUCHDOWN_EXTRA_SCALE;
+      drawAltimeter();
+      drawRunway();
+      isGoingAround = false;
+      return;
+    }
+
+    let previous: number | null = null;
+
+    function step(timestamp: number) {
+      if (!isGoingAround) return; // a new game has started
+
+      if (previous === null) previous = timestamp;
+      const dt = Math.min((timestamp - previous) / 1000, 0.1);
+      previous = timestamp;
+
+      altitude = Math.max(0, altitude - TOUCHDOWN_RATE * dt);
+
+      // The lower we get, the further the runway markings pass below the nose
+      const touchdownProgress = flareAltitude > 0 ? 1 - altitude / flareAltitude : 1;
+      touchdownScale = TOUCHDOWN_EXTRA_SCALE * touchdownProgress;
+
+      drawAltimeter();
+      drawRunway();
+
+      if (altitude > 0) {
+        requestAnimationFrame(step);
+      } else {
+        isGoingAround = false;
+      }
+    }
+
+    requestAnimationFrame(step);
+  }
+
   function startGame(level: Level) {
     currentLevel = LEVELS[level];
+    currentLevelName = texts.levels[level];
     const { maxWind } = currentLevel;
 
     // Start slightly off the centerline with some wind, to make it interesting
-    locDeviation = randomBetween(-1, 1);
+    locDeviation = 0; // start exactly on the localizer: runway in the middle
     gsDeviation = randomBetween(-1, 1);
     windLoc = randomBetween(-maxWind, maxWind);
     windGs = randomBetween(-maxWind, maxWind);
@@ -384,10 +414,12 @@
     // Stop a running go-around animation and bring the world back
     isGoingAround = false;
     goAroundOffset = 0;
+    touchdownScale = 0;
+    altitude = START_ALTITUDE;
 
     isRunning = true;
     setLevelButtonsDisabled(true);
-    statusText.textContent = `${currentLevel.label} approach in progress – fly towards the needles!`;
+    statusText.textContent = format(texts.inProgress, { level: currentLevelName });
 
     draw();
     requestAnimationFrame(gameLoop);
@@ -399,15 +431,16 @@
     setLevelButtonsDisabled(false);
 
     const score = getScore();
-    const level = currentLevel.label;
+    const level = currentLevelName;
 
     if (!reachedMinimums) {
-      statusText.textContent = `Go-around! Full deflection after ${Math.round(elapsed)} seconds (${level}).`;
+      statusText.textContent = format(texts.goAroundDeflection, { seconds: Math.round(elapsed), level });
       playGoAround();
     } else if (score >= LANDING_SCORE) {
-      statusText.textContent = `Landed! ${score}% on profile (${level}).`;
+      statusText.textContent = format(texts.landed, { score, level });
+      playTouchdown();
     } else {
-      statusText.textContent = `Go-around! Only ${score}% on profile (${level}).`;
+      statusText.textContent = format(texts.goAroundScore, { score, level });
       playGoAround();
     }
   }
@@ -459,82 +492,18 @@
 <style>
   /* Colors: replace these with your own CSS variables if you like */
   .ils-game {
-    max-width: 22rem;
+    max-width: 34rem;
     margin: 2rem auto;
     text-align: center;
     font-family: monospace;
     color: #e0e0e0;
   }
 
-  /* Outside view */
-  .ils-outside {
-    display: block;
-    width: 100%;
-    height: auto;
-    margin-bottom: 1rem;
-    border: 2px solid #00d4ff;
-    border-radius: 6px;
-  }
-
-  .horizon {
-    stroke: #8fc1ec;
-    stroke-width: 1;
-  }
-
-  .runway-surface {
-    fill: #2b2b2b;
-    stroke: #e0e0e0;
-    stroke-width: 0.4;
-  }
-
-  .runway-centerline {
-    stroke: #e0e0e0;
-    stroke-width: 0.5;
-    stroke-dasharray: 2 2;
-  }
-
-  .runway-threshold rect {
-    fill: #e0e0e0;
-  }
-
-  .approach-lights circle,
-  .approach-lights rect {
-    fill: #ffd27a;
-  }
-
-  .ils-instrument {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-
-  .face {
-    fill: #0b0f14;
-  }
-
-  .bezel {
-    fill: none;
-    stroke: #00d4ff; /* cyan */
-    stroke-width: 3;
-  }
-
-  .dots circle {
-    fill: none;
-    stroke: #e0e0e0;
-    stroke-width: 1.5;
-  }
-
-  .needle {
-    stroke: #ff3df2; /* magenta, like on the Airbus PFD */
-    stroke-width: 4;
-    stroke-linecap: round;
-  }
-
-  .aircraft line,
-  .aircraft rect {
-    stroke: #ffb000; /* amber */
-    stroke-width: 4;
-    fill: #ffb000;
+  /* Instruments side by side, under each other on narrow screens */
+  .ils-panel {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 1rem;
   }
 
   .ils-readout {
@@ -617,3 +586,4 @@
     }
   }
 </style>
+

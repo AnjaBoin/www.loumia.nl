@@ -1,0 +1,101 @@
+---
+// Outside view: the runway seen through the cockpit window.
+// Only the drawing lives here. The script in IlsGame.astro moves
+// the groups with id="world" and id="runway".
+---
+
+<svg viewBox="0 0 300 180" class="ils-outside" role="img" aria-label="Runway ahead">
+  <defs>
+    <linearGradient id="ils-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0d2a52" />
+      <stop offset="100%" stop-color="#4a8fd4" />
+    </linearGradient>
+    <linearGradient id="ils-ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5a4128" />
+      <stop offset="100%" stop-color="#2e2013" />
+    </linearGradient>
+  </defs>
+
+  <!-- Sky fills the whole view, so it is still there when the ground drops away -->
+  <rect x="0" y="0" width="300" height="180" fill="url(#ils-sky)" />
+
+  <!-- The world: ground, horizon and runway.
+       During a go-around the script moves this whole group down (nose up). -->
+  <g id="world">
+    <rect x="0" y="70" width="300" height="110" fill="url(#ils-ground)" />
+    <line x1="0" y1="70" x2="300" y2="70" class="horizon" />
+
+    <!-- The runway. Drawn around (0,0) = center of the far end.
+         The script moves and scales this whole group. -->
+    <g id="runway">
+      <!-- Runway surface: narrow far away, wide close by (perspective) -->
+      <polygon points="-4,0 4,0 20,40 -20,40" class="runway-surface" />
+
+      <!-- Dashed centerline (stops before the aiming point) -->
+      <line x1="0" y1="2" x2="0" y2="24" class="runway-centerline" />
+
+      <!-- Aiming point: two broad bars where the aircraft touches down -->
+      <g class="runway-markings">
+        <rect x="-9" y="26" width="3" height="4" />
+        <rect x="6" y="26" width="3" height="4" />
+      </g>
+
+      <!-- Threshold markings ("piano keys"), a little way in from the runway end -->
+      <g class="runway-markings">
+        <rect x="-16" y="34" width="2" height="3" />
+        <rect x="-12" y="34" width="2" height="3" />
+        <rect x="-8" y="34" width="2" height="3" />
+        <rect x="6" y="34" width="2" height="3" />
+        <rect x="10" y="34" width="2" height="3" />
+        <rect x="14" y="34" width="2" height="3" />
+      </g>
+
+      <!-- Approach lights in front of the runway -->
+      <g class="approach-lights">
+        <circle cx="0" cy="43" r="0.7" />
+        <circle cx="0" cy="46" r="0.7" />
+        <circle cx="0" cy="49" r="0.7" />
+        <circle cx="0" cy="52" r="0.7" />
+        <circle cx="0" cy="55" r="0.7" />
+        <rect x="-8" y="48.6" width="16" height="0.8" />
+      </g>
+    </g>
+  </g>
+</svg>
+
+<style>
+  .ils-outside {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-bottom: 1rem;
+    border: 2px solid #00d4ff;
+    border-radius: 6px;
+  }
+
+  .horizon {
+    stroke: #8fc1ec;
+    stroke-width: 1;
+  }
+
+  .runway-surface {
+    fill: #2b2b2b;
+    stroke: #e0e0e0;
+    stroke-width: 0.4;
+  }
+
+  .runway-centerline {
+    stroke: #e0e0e0;
+    stroke-width: 0.5;
+    stroke-dasharray: 2 2;
+  }
+
+  .runway-markings rect {
+    fill: #e0e0e0;
+  }
+
+  .approach-lights circle,
+  .approach-lights rect {
+    fill: #ffd27a;
+  }
+</style>

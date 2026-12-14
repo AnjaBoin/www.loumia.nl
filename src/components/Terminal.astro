@@ -18,6 +18,7 @@ const texts = {
       'takeoff    Startfreigabe für das Flugzeug',
       'loop       Das Flugzeug macht eine Rolle',
       'clear      Bildschirm leeren',
+      'ils        Fliege einen ILS-Anflug',
     ],
     whoami: 'Anja Boin – Pilotin und angehende Fachinformatikerin für Anwendungsentwicklung. From cockpit to code.',
     navigating: 'Kurs auf',
@@ -26,6 +27,7 @@ const texts = {
     noAircraft: 'Kein Flugzeug auf dieser Seite. Versuch es auf der Startseite.',
     unknown: 'Say again? Befehl nicht erkannt. Tippe "help".',
     sudo: 'Zugang verboten! Am Steuer sitzt hier nur die Kapitänin.',
+    ils: 'Fliege einen ILS-Anflug wie ein Professioneller Pilot',
     eggFound: 'Easter Egg gefunden! 🥚 Eine alte Fliegerweisheit:',
   },
   en: {
@@ -41,6 +43,7 @@ const texts = {
       'takeoff    Clear the aircraft for takeoff',
       'loop       The aircraft makes a roll',
       'clear      Clear the screen',
+      'ils        Fly an ILS approach',
     ],
     whoami: 'Anja Boin – pilot and aspiring application developer. From cockpit to code.',
     navigating: 'Heading to',
@@ -48,6 +51,7 @@ const texts = {
     loop: 'This is the real work',
     noAircraft: 'No aircraft on this page. Try the homepage.',
     unknown: 'Say again? Command not recognised. Type "help".',
+    ils: 'Fly an ILS approach as a professional pilot',
     sudo: 'Permission denied. Only the captain flies this one.',
     eggFound: 'Easter egg found! 🥚 An old pilot\'s wisdom:',
   },
@@ -64,6 +68,7 @@ const texts = {
       'takeoff    Geef het vliegtuig toestemming om te starten',
       'loop       Het vliegtuig maakt een looping',
       'clear      Scherm leegmaken',
+      'ils        Vlieg een ILS-nadering',
     ],
     whoami: 'Anja Boin – piloot en aankomend applicatieontwikkelaar. From cockpit to code.',
     navigating: 'Koers naar',
@@ -71,6 +76,7 @@ const texts = {
     loop:    'Dit is het echte werk',
     noAircraft: 'Geen vliegtuig op deze pagina. Probeer de homepage.',
     unknown: 'Say again? Commando niet herkend. Typ "help".',
+    ils: 'Vlieg een ILS-nadering als een professionele piloot',
     sudo: 'Toegang verboden! Alleen de gezagvoerder heeft toestemming om hier te vliegen.',
     eggFound: 'Easter egg gevonden! 🥚 Een oude vliegerswijsheid:',
   },
@@ -84,6 +90,7 @@ const config = {
     logbook: localizePath(lang, '/logbook'),
     checklist: localizePath(lang, '/checklist'),
     atc: localizePath(lang, '/atc'),
+    ils: localizePath(lang, '/ils'),
   },
   // Pilot sayings, in English: the language of aviation
   sayings: [
@@ -296,6 +303,7 @@ const config = {
       logbook: () => goTo(config.paths.logbook, 'Logbook'),
       checklist: () => goTo(config.paths.checklist, 'Checklist'),
       atc: () => goTo(config.paths.atc, 'ATC'),
+      ils: () => goTo(config.paths.ils, 'ILS approach'),
       takeoff: () => {
         const aircraft = document.querySelector<HTMLButtonElement>('.aircraft-button');
         if (aircraft) {
