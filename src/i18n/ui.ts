@@ -42,6 +42,8 @@ export const ui = {
     'privacy.title': 'Datenschutzerklärung',
     'footer.privacy': 'Datenschutz',
     'project.top': '↑ Nach oben',
+    'logbook.ilsLink': '✈ ILS-Anflug spielen',
+    'nav.ils': 'Spiel'
   },
   en: {
     'nav.preflight': 'About me',
@@ -76,6 +78,8 @@ export const ui = {
     'privacy.title': 'Privacy policy',
     'footer.privacy': 'Privacy',
     'project.top': '↑ Back to top',
+    'logbook.ilsLink': '✈ Play the ILS approach',
+    'nav.ils': 'Game'
   },
   nl: {
     'nav.preflight': 'Over mij',
@@ -110,6 +114,8 @@ export const ui = {
     'privacy.title': 'Privacyverklaring',
     'footer.privacy': 'Privacy',
     'project.top': '↑ Naar boven',
+    'logbook.ilsLink': '✈ Speel de ILS-nadering',
+    'nav.ils': 'Spel'
   },
 } as const;
 

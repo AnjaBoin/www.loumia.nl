@@ -10,6 +10,7 @@ const navItems = [
   { path: '/preflight', label: 'Preflight', sub: t('nav.preflight') },
   { path: '/logbook', label: 'Logbook', sub: t('nav.logbook') },
   { path: '/checklist', label: 'Checklist', sub: t('nav.checklist') },
+  { path: '/ils', label: 'Approach', sub: t('nav.ils') },
   { path: '/atc', label: 'ATC', sub: t('nav.atc') },
 ].map((item) => ({ ...item, href: localizePath(lang, item.path) }));
 
