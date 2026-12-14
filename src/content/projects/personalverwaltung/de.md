@@ -36,7 +36,7 @@ Eine Java-Anwendung, mit der ein Personalbestand angelegt und gepflegt wird. Mit
 
 Der Code ist in drei Schichten aufgeteilt, die jeweils eine eigene Aufgabe haben:
 
-**Oberfläche (Swing)**
+**Oberfläche läuft über Java Swing**
 - `Ausgabe`: das Hauptfenster mit der Tabelle und den Schaltflächen. Jede Zeile bekommt eine Farbe: Grün für anwesend, Rot für abwesend.
 - `MitarbeiterTableModel`: verbindet die Tabelle mit den Daten. Ein Klick auf das Häkchen bei *Status* speichert die Änderung sofort, und die Zeile wechselt direkt die Farbe.
 - `MitarbeiterFormular`: das Formular für neue Mitarbeitende. Es wird automatisch aus der Liste der Felder aufgebaut, mit Textfeldern, einem Häkchen für den Status und einem Auswahlmenü für die Abteilung.

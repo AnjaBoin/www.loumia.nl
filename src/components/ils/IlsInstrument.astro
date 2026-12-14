@@ -1,0 +1,96 @@
+---
+// ILS instrument: localizer and glideslope needles.
+// Only the drawing lives here. The script in IlsGame.astro moves
+// the needles with id="loc-needle" and id="gs-needle".
+---
+
+<svg viewBox="0 0 200 200" class="instrument" role="img" aria-label="ILS instrument">
+  <defs>
+    <!-- Everything inside this circle stays visible, the rest is cut off -->
+    <clipPath id="ils-clip">
+      <circle cx="100" cy="100" r="90" />
+    </clipPath>
+  </defs>
+
+  <!-- Instrument face -->
+  <circle cx="100" cy="100" r="92" class="face" />
+
+  <!-- Localizer scale: horizontal dots, 20 units apart -->
+  <g class="dots">
+    <circle cx="60" cy="100" r="3" />
+    <circle cx="80" cy="100" r="3" />
+    <circle cx="120" cy="100" r="3" />
+    <circle cx="140" cy="100" r="3" />
+  </g>
+
+  <!-- Glideslope scale: vertical dots, 20 units apart -->
+  <g class="dots">
+    <circle cx="100" cy="60" r="3" />
+    <circle cx="100" cy="80" r="3" />
+    <circle cx="100" cy="120" r="3" />
+    <circle cx="100" cy="140" r="3" />
+  </g>
+
+  <!-- The two needles (moved by the script) -->
+  <g clip-path="url(#ils-clip)">
+    <line id="loc-needle" class="needle" x1="100" y1="20" x2="100" y2="180" />
+    <line id="gs-needle" class="needle" x1="20" y1="100" x2="180" y2="100" />
+  </g>
+
+  <!-- Fixed aircraft symbol in the center -->
+  <g class="aircraft">
+    <line x1="78" y1="100" x2="92" y2="100" />
+    <line x1="108" y1="100" x2="122" y2="100" />
+    <rect x="97" y="97" width="6" height="6" />
+  </g>
+
+  <!-- Label -->
+  <text x="150" y="50" class="label">ILS</text>
+
+  <!-- Bezel on top, so the needles disappear neatly under the edge -->
+  <circle cx="100" cy="100" r="92" class="bezel" />
+</svg>
+
+<style>
+  .instrument {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .face {
+    fill: #0b0f14;
+  }
+
+  .bezel {
+    fill: none;
+    stroke: #00d4ff; /* cyan */
+    stroke-width: 3;
+  }
+
+  .dots circle {
+    fill: none;
+    stroke: #e0e0e0;
+    stroke-width: 1.5;
+  }
+
+  .needle {
+    stroke: #ff3df2; /* magenta, like on the Airbus PFD */
+    stroke-width: 4;
+    stroke-linecap: round;
+  }
+
+  .aircraft line,
+  .aircraft rect {
+    stroke: #ffb000; /* amber */
+    stroke-width: 4;
+    fill: #ffb000;
+  }
+
+  .label {
+    fill: #00d4ff;
+    font-family: monospace;
+    font-size: 12px;
+    text-anchor: middle;
+  }
+</style>

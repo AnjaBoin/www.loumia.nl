@@ -1,0 +1,589 @@
+---
+// ILS approach mini-game
+// Goal: keep both needles centered by "flying towards the needle".
+// Idea by my son Chris :-)
+//
+// This file holds the game logic (script) and the buttons.
+// The instruments are separate components: they only contain the drawing.
+import OutsideView from "./OutsideView.astro";
+import IlsInstrument from "./IlsInstrument.astro";
+import Altimeter from "./Altimeter.astro";
+import { getLangFromUrl, useTranslations } from "../../i18n/ui";
+
+// Current language, taken from the URL
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+
+// Texts the script needs while playing. They are passed to the script
+// as JSON in a data attribute, because the script runs in the browser
+// and cannot call t() itself.
+const scriptTexts = {
+  inProgress: t("ils.inProgress"),
+  landed: t("ils.landed"),
+  goAroundDeflection: t("ils.goAroundDeflection"),
+  goAroundScore: t("ils.goAroundScore"),
+  levels: {
+    beginner: t("ils.beginner"),
+    intermediate: t("ils.intermediate"),
+    professional: t("ils.professional"),
+  },
+};
+---
+
+<div class="ils-game" id="ils-game" data-texts={JSON.stringify(scriptTexts)}>
+  <!-- Outside view: the runway seen through the cockpit window -->
+  <OutsideView />
+
+  <!-- Instrument panel -->
+  <div class="ils-panel">
+    <IlsInstrument />
+    <Altimeter />
+  </div>
+
+  <div class="ils-readout">
+    <span>TIME <strong id="ils-time">30</strong></span>
+    <span>ON PROFILE <strong id="ils-score">0%</strong></span>
+  </div>
+
+  <p id="ils-status" class="ils-status">{t("ils.intro")}</p>
+
+  <!-- Level buttons: each one starts the game with its own wind -->
+  <div class="ils-levels">
+    <button class="ils-button" type="button" data-level="beginner">{t("ils.beginner")}</button>
+    <button class="ils-button" type="button" data-level="intermediate">{t("ils.intermediate")}</button>
+    <button class="ils-button" type="button" data-level="professional">{t("ils.professional")}</button>
+  </div>
+
+  <!-- On-screen controls for phones and tablets -->
+  <div class="ils-controls" aria-label={t("ils.controls")}>
+    <button type="button" data-dir="up" aria-label={t("ils.flyUp")}>▲</button>
+    <button type="button" data-dir="left" aria-label={t("ils.flyLeft")}>◀</button>
+    <button type="button" data-dir="right" aria-label={t("ils.flyRight")}>▶</button>
+    <button type="button" data-dir="down" aria-label={t("ils.flyDown")}>▼</button>
+  </div>
+</div>
+
+<script>
+  // --- Settings ---
+  const DOT_SIZE = 20;          // SVG units per dot
+  const FULL_SCALE = 2.5;       // deviation (in dots) that forces a go-around
+  const ON_PROFILE_LIMIT = 1;   // within 1 dot counts as "on profile"
+  const APPROACH_TIME = 30;     // length of the approach in seconds
+  const CONTROL_RATE = 1.2;     // how fast the pilot can correct (dots per second)
+  const LANDING_SCORE = 70;     // minimum % on profile for a landing
+
+  // Outside view (runway)
+  const HORIZON_Y = 70;         // y of the horizon in the outside view
+  const VIEW_CENTER_X = 150;    // middle of the outside view
+  const RUNWAY_START_SCALE = 0.4; // runway size far away
+  const RUNWAY_END_SCALE = 3;     // runway size at the end: threshold just above the bottom edge
+  const RUNWAY_SHIFT_X = 20;    // sideways shift per dot of localizer deviation
+  const RUNWAY_SHIFT_Y = 10;    // up/down shift per dot of glideslope deviation
+
+  // Altimeter
+  const START_ALTITUDE = 2000;   // feet at the start of the approach
+  const DECISION_ALTITUDE = 200; // feet at the end of the approach (minimums)
+  const FEET_PER_DOT = 60;       // one dot too high on the glideslope = 60 ft higher
+  const GO_AROUND_CLIMB = 150;   // feet per second the altimeter climbs during a go-around
+  const TOUCHDOWN_RATE = 120;    // feet per second the altimeter drops after "Landed!"
+  const TOUCHDOWN_EXTRA_SCALE = 1.6; // runway grows this much more until touchdown, so the markings pass below
+
+  // Go-around: how fast the world drops out of view, and when it is gone
+  const GO_AROUND_ACCELERATION = 70; // bigger = faster pitch-up
+  const GO_AROUND_END = 200;         // offset at which the runway is out of view
+
+  // Visitors who prefer less motion get a still runway
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Wind settings per level
+  // maxWind:    strongest drift caused by wind (dots per second)
+  // windChange: how quickly the wind changes
+  // turbulence: strength of the small random bumps
+  type Level = "beginner" | "intermediate" | "professional";
+
+  const LEVELS: Record<Level, { maxWind: number; windChange: number; turbulence: number }> = {
+    beginner:     { maxWind: 0.3, windChange: 0.8, turbulence: 0.4 },
+    intermediate: { maxWind: 0.6, windChange: 1.5, turbulence: 0.8 },
+    professional: { maxWind: 1.0, windChange: 2.5, turbulence: 1.4 },
+  };
+
+  // --- Texts in the current language (from the data attribute, see the top of this file) ---
+  const gameElement = document.getElementById("ils-game")!;
+  const texts = JSON.parse(gameElement.dataset.texts ?? "{}");
+
+  // Fill in placeholders: format("Landed! {score}%", { score: 87 }) -> "Landed! 87%"
+  function format(template: string, values: Record<string, string | number>): string {
+    return template.replace(/\{(\w+)\}/g, (match, key) => String(values[key] ?? match));
+  }
+
+  // --- State ---
+  type Direction = "up" | "down" | "left" | "right";
+
+  let currentLevel = LEVELS.intermediate; // set by the level button
+  let currentLevelName = "";              // translated name of the level, for the messages
+
+  let locDeviation = 0;   // localizer needle: + = right of center, - = left
+  let gsDeviation = 0;    // glideslope needle: + = below center, - = above
+  let windLoc = 0;        // current sideways drift
+  let windGs = 0;         // current up/down drift
+  let elapsed = 0;        // seconds since the start
+  let timeLeft = APPROACH_TIME;
+  let timeOnProfile = 0;  // seconds spent within 1 dot on both needles
+  let isRunning = false;
+  let lastTimestamp: number | null = null;
+
+  let altitude = START_ALTITUDE; // current altitude in feet
+
+  let isGoingAround = false;  // true while the go-around animation plays
+  let goAroundOffset = 0;     // how far the world has dropped (SVG units)
+  let touchdownScale = 0;     // extra runway size during the touchdown
+
+  // Which control is pressed right now
+  const keys: Record<Direction, boolean> = { up: false, down: false, left: false, right: false };
+
+  // Keyboard key -> direction
+  const KEY_MAP: Record<string, Direction> = {
+    ArrowUp: "up",
+    ArrowDown: "down",
+    ArrowLeft: "left",
+    ArrowRight: "right",
+  };
+
+  // --- Get elements from the page ---
+  const world = document.getElementById("world")!;
+  const altHundredsHand = document.getElementById("alt-hand-hundreds")!;
+  const altThousandsHand = document.getElementById("alt-hand-thousands")!;
+  const altReadout = document.getElementById("alt-readout")!;
+  const runway = document.getElementById("runway")!;
+  const locNeedle = document.getElementById("loc-needle")!;
+  const gsNeedle = document.getElementById("gs-needle")!;
+  const timeText = document.getElementById("ils-time")!;
+  const scoreText = document.getElementById("ils-score")!;
+  const statusText = document.getElementById("ils-status")!;
+  const levelButtons = document.querySelectorAll<HTMLButtonElement>(".ils-levels button");
+
+  // --- Helper functions ---
+  function clamp(value: number, min: number, max: number): number {
+    return Math.min(Math.max(value, min), max);
+  }
+
+  function randomBetween(min: number, max: number): number {
+    return min + Math.random() * (max - min);
+  }
+
+  function getScore(): number {
+    if (elapsed === 0) return 0;
+    return Math.round((timeOnProfile / elapsed) * 100);
+  }
+
+  function releaseAllKeys() {
+    keys.up = keys.down = keys.left = keys.right = false;
+  }
+
+  function setLevelButtonsDisabled(disabled: boolean) {
+    levelButtons.forEach((button) => {
+      button.disabled = disabled;
+    });
+  }
+
+  // --- Game functions ---
+  function drawRunway() {
+    // Progress of the approach: 0 at the start, 1 at the end
+    let progress = clamp(elapsed / APPROACH_TIME, 0, 1);
+    let shiftX = locDeviation * RUNWAY_SHIFT_X;
+    let shiftY = gsDeviation * RUNWAY_SHIFT_Y;
+
+    if (reduceMotion) {
+      // Still picture: runway in the middle, at medium distance
+      progress = 0.5;
+      shiftX = 0;
+      shiftY = 0;
+    }
+
+    // The runway grows slowly at first and faster near the end (progress squared)
+    const scale =
+      RUNWAY_START_SCALE + (RUNWAY_END_SCALE - RUNWAY_START_SCALE) * progress * progress + touchdownScale;
+
+    // Closer to the runway, a deviation looks bigger
+    const closeness = 1 + progress;
+
+    // Needle right -> runway right. Needle below (we are too high) -> runway lower.
+    const x = VIEW_CENTER_X + shiftX * closeness;
+    // The runway can never be above the horizon
+    const y = Math.max(HORIZON_Y, HORIZON_Y + shiftY * closeness);
+
+    runway.setAttribute("transform", `translate(${x} ${y}) scale(${scale})`);
+
+    // Go-around: the whole world drops away below the nose
+    world.setAttribute("transform", `translate(0 ${goAroundOffset})`);
+  }
+
+  function playGoAround() {
+    isGoingAround = true;
+    goAroundOffset = 0;
+
+    if (reduceMotion) {
+      // No animation: the runway is simply gone
+      goAroundOffset = GO_AROUND_END;
+      altitude += 200;
+      drawRunway();
+      drawAltimeter();
+      isGoingAround = false;
+      return;
+    }
+
+    let goAroundTime = 0;
+    let previous: number | null = null;
+
+    function step(timestamp: number) {
+      if (!isGoingAround) return; // a new game has started
+
+      if (previous === null) previous = timestamp;
+      const dt = Math.min((timestamp - previous) / 1000, 0.1);
+      previous = timestamp;
+
+      // Accelerating drop: slow at first, then faster (like pitching up)
+      goAroundTime += dt;
+      goAroundOffset = GO_AROUND_ACCELERATION * goAroundTime * goAroundTime;
+      altitude += GO_AROUND_CLIMB * dt; // climbing away
+      drawRunway();
+      drawAltimeter();
+
+      if (goAroundOffset < GO_AROUND_END) {
+        requestAnimationFrame(step);
+      } else {
+        isGoingAround = false;
+      }
+    }
+
+    requestAnimationFrame(step);
+  }
+
+  function drawAltimeter() {
+    // Hundreds hand: one full turn per 1000 ft
+    const hundredsAngle = ((altitude % 1000) / 1000) * 360;
+    // Thousands hand: one full turn per 10,000 ft
+    const thousandsAngle = ((altitude % 10000) / 10000) * 360;
+
+    altHundredsHand.setAttribute("transform", `rotate(${hundredsAngle} 100 100)`);
+    altThousandsHand.setAttribute("transform", `rotate(${thousandsAngle} 100 100)`);
+
+    // Digital readout, rounded to 10 ft
+    altReadout.textContent = (Math.round(altitude / 10) * 10).toString();
+  }
+
+  function draw() {
+    drawRunway();
+    drawAltimeter();
+
+    // Move the needles: deviation in dots x size of one dot
+    locNeedle.setAttribute("transform", `translate(${locDeviation * DOT_SIZE} 0)`);
+    gsNeedle.setAttribute("transform", `translate(0 ${gsDeviation * DOT_SIZE})`);
+
+    timeText.textContent = Math.max(0, Math.ceil(timeLeft)).toString();
+    scoreText.textContent = `${getScore()}%`;
+  }
+
+  function update(dt: number) {
+    // 1. The wind slowly changes direction and strength
+    const { maxWind, windChange, turbulence } = currentLevel;
+    windLoc = clamp(windLoc + randomBetween(-1, 1) * windChange * dt, -maxWind, maxWind);
+    windGs = clamp(windGs + randomBetween(-1, 1) * windChange * dt, -maxWind, maxWind);
+
+    // 2. Turbulence: small random bumps every frame
+    const bumpLoc = randomBetween(-1, 1) * turbulence * dt;
+    const bumpGs = randomBetween(-1, 1) * turbulence * dt;
+
+    // 3. Pilot input: fly towards the needle.
+    //    Flying right moves the localizer needle to the left (towards center if it was right).
+    let inputLoc = 0;
+    if (keys.left) inputLoc += 1;
+    if (keys.right) inputLoc -= 1;
+
+    //    Flying down moves the glideslope needle up (towards center if it was below).
+    let inputGs = 0;
+    if (keys.up) inputGs += 1;
+    if (keys.down) inputGs -= 1;
+
+    // 4. Combine wind, pilot input and turbulence
+    locDeviation += (windLoc + inputLoc * CONTROL_RATE) * dt + bumpLoc;
+    gsDeviation += (windGs + inputGs * CONTROL_RATE) * dt + bumpGs;
+
+    // 5. Time and score
+    elapsed += dt;
+    timeLeft -= dt;
+
+    // 6. Altitude: follows the glide path down to the decision altitude.
+    //    Needle below center (+) means we are too high, so we add feet.
+    const progress = clamp(elapsed / APPROACH_TIME, 0, 1);
+    const profileAltitude = START_ALTITUDE - (START_ALTITUDE - DECISION_ALTITUDE) * progress;
+    altitude = Math.max(0, profileAltitude + gsDeviation * FEET_PER_DOT);
+
+    const locOnProfile = Math.abs(locDeviation) <= ON_PROFILE_LIMIT;
+    const gsOnProfile = Math.abs(gsDeviation) <= ON_PROFILE_LIMIT;
+    if (locOnProfile && gsOnProfile) {
+      timeOnProfile += dt;
+    }
+  }
+
+  function gameLoop(timestamp: number) {
+    if (!isRunning) return;
+
+    // dt = seconds since the previous frame (max 0.1, e.g. after switching tabs)
+    if (lastTimestamp === null) lastTimestamp = timestamp;
+    const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.1);
+    lastTimestamp = timestamp;
+
+    update(dt);
+    draw();
+
+    // Full deflection: unstable approach -> go-around
+    if (Math.abs(locDeviation) > FULL_SCALE || Math.abs(gsDeviation) > FULL_SCALE) {
+      endGame(false);
+      return;
+    }
+
+    // Time is up: we reached the minimums
+    if (timeLeft <= 0) {
+      endGame(true);
+      return;
+    }
+
+    requestAnimationFrame(gameLoop);
+  }
+
+  function playTouchdown() {
+    // After a good approach: descend from the decision altitude to the runway
+    isGoingAround = true; // reuse the flag, so a new game stops this animation
+    const flareAltitude = altitude; // altitude at the moment of "Landed!"
+
+    if (reduceMotion) {
+      altitude = 0;
+      touchdownScale = TOUCHDOWN_EXTRA_SCALE;
+      drawAltimeter();
+      drawRunway();
+      isGoingAround = false;
+      return;
+    }
+
+    let previous: number | null = null;
+
+    function step(timestamp: number) {
+      if (!isGoingAround) return; // a new game has started
+
+      if (previous === null) previous = timestamp;
+      const dt = Math.min((timestamp - previous) / 1000, 0.1);
+      previous = timestamp;
+
+      altitude = Math.max(0, altitude - TOUCHDOWN_RATE * dt);
+
+      // The lower we get, the further the runway markings pass below the nose
+      const touchdownProgress = flareAltitude > 0 ? 1 - altitude / flareAltitude : 1;
+      touchdownScale = TOUCHDOWN_EXTRA_SCALE * touchdownProgress;
+
+      drawAltimeter();
+      drawRunway();
+
+      if (altitude > 0) {
+        requestAnimationFrame(step);
+      } else {
+        isGoingAround = false;
+      }
+    }
+
+    requestAnimationFrame(step);
+  }
+
+  function startGame(level: Level) {
+    currentLevel = LEVELS[level];
+    currentLevelName = texts.levels[level];
+    const { maxWind } = currentLevel;
+
+    // Start slightly off the centerline with some wind, to make it interesting
+    locDeviation = 0; // start exactly on the localizer: runway in the middle
+    gsDeviation = randomBetween(-1, 1);
+    windLoc = randomBetween(-maxWind, maxWind);
+    windGs = randomBetween(-maxWind, maxWind);
+
+    elapsed = 0;
+    timeLeft = APPROACH_TIME;
+    timeOnProfile = 0;
+    lastTimestamp = null;
+    releaseAllKeys();
+
+    // Stop a running go-around animation and bring the world back
+    isGoingAround = false;
+    goAroundOffset = 0;
+    touchdownScale = 0;
+    altitude = START_ALTITUDE;
+
+    isRunning = true;
+    setLevelButtonsDisabled(true);
+    statusText.textContent = format(texts.inProgress, { level: currentLevelName });
+
+    draw();
+    requestAnimationFrame(gameLoop);
+  }
+
+  function endGame(reachedMinimums: boolean) {
+    isRunning = false;
+    releaseAllKeys();
+    setLevelButtonsDisabled(false);
+
+    const score = getScore();
+    const level = currentLevelName;
+
+    if (!reachedMinimums) {
+      statusText.textContent = format(texts.goAroundDeflection, { seconds: Math.round(elapsed), level });
+      playGoAround();
+    } else if (score >= LANDING_SCORE) {
+      statusText.textContent = format(texts.landed, { score, level });
+      playTouchdown();
+    } else {
+      statusText.textContent = format(texts.goAroundScore, { score, level });
+      playGoAround();
+    }
+  }
+
+  // --- Events ---
+
+  // Keyboard
+  document.addEventListener("keydown", (event) => {
+    const direction = KEY_MAP[event.key];
+    if (!direction || !isRunning) return;
+    event.preventDefault(); // stop the page from scrolling
+    keys[direction] = true;
+  });
+
+  document.addEventListener("keyup", (event) => {
+    const direction = KEY_MAP[event.key];
+    if (direction) keys[direction] = false;
+  });
+
+  // Release everything when the window loses focus
+  window.addEventListener("blur", releaseAllKeys);
+
+  // On-screen buttons (touch and mouse)
+  document.querySelectorAll<HTMLButtonElement>(".ils-controls button").forEach((button) => {
+    const direction = button.dataset.dir as Direction;
+
+    button.addEventListener("pointerdown", () => {
+      keys[direction] = true;
+    });
+
+    ["pointerup", "pointerleave", "pointercancel"].forEach((eventName) => {
+      button.addEventListener(eventName, () => {
+        keys[direction] = false;
+      });
+    });
+  });
+
+  // Level buttons: start the game with the chosen level
+  levelButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      startGame(button.dataset.level as Level);
+    });
+  });
+
+  // Draw the starting position once
+  draw();
+</script>
+
+<style>
+  /* Colors: replace these with your own CSS variables if you like */
+  .ils-game {
+    max-width: 34rem;
+    margin: 2rem auto;
+    text-align: center;
+    font-family: monospace;
+    color: #e0e0e0;
+  }
+
+  /* Instruments side by side, under each other on narrow screens */
+  .ils-panel {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 1rem;
+  }
+
+  .ils-readout {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 1rem;
+    color: #00d4ff;
+  }
+
+  .ils-readout strong {
+    color: #3dff6e; /* green = active */
+  }
+
+  .ils-status {
+    min-height: 3em;
+    color: #ffb000;
+  }
+
+  .ils-levels {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .ils-button {
+    padding: 0.5rem 1rem;
+    border: 2px solid #00d4ff;
+    border-radius: 4px;
+    background: transparent;
+    color: #00d4ff;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .ils-button:hover,
+  .ils-button:focus-visible {
+    background: #00d4ff;
+    color: #0b0f14;
+  }
+
+  .ils-button:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  /* Arrow buttons in a cross shape */
+  .ils-controls {
+    display: grid;
+    grid-template-columns: repeat(3, 3.5rem);
+    grid-template-areas:
+      ".    up   .    "
+      "left .    right"
+      ".    down .    ";
+    gap: 0.5rem;
+    justify-content: center;
+    margin-top: 1rem;
+  }
+
+  .ils-controls [data-dir="up"] { grid-area: up; }
+  .ils-controls [data-dir="down"] { grid-area: down; }
+  .ils-controls [data-dir="left"] { grid-area: left; }
+  .ils-controls [data-dir="right"] { grid-area: right; }
+
+  .ils-controls button {
+    height: 3.5rem;
+    border: 2px solid #00d4ff;
+    border-radius: 6px;
+    background: #0b0f14;
+    color: #00d4ff;
+    font-size: 1.25rem;
+    touch-action: none;  /* no scrolling or zooming while pressing */
+    user-select: none;
+  }
+
+  /* Hide the on-screen buttons on devices with a mouse */
+  @media (hover: hover) and (pointer: fine) {
+    .ils-controls {
+      display: none;
+    }
+  }
+</style>
+
