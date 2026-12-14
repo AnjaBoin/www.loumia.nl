@@ -1,5 +1,11 @@
 ---
-import { getLangFromUrl, useTranslations, localizePath, languages, getPathWithoutLang } from '../i18n/ui';
+import {
+  getLangFromUrl,
+  useTranslations,
+  localizePath,
+  languages,
+  getPathWithoutLang,
+} from "../i18n/ui";
 
 // Current language, taken from the URL
 const lang = getLangFromUrl(Astro.url);
@@ -7,11 +13,11 @@ const t = useTranslations(lang);
 
 // Menu items: aviation term plus translated plain term
 const navItems = [
-  { path: '/preflight', label: 'Preflight', sub: t('nav.preflight') },
-  { path: '/logbook', label: 'Logbook', sub: t('nav.logbook') },
-  { path: '/checklist', label: 'Checklist', sub: t('nav.checklist') },
-  { path: '/ils', label: 'Approach', sub: t('nav.ils') },
-  { path: '/atc', label: 'ATC', sub: t('nav.atc') },
+  { path: "/preflight", label: "Preflight", sub: t("nav.preflight") },
+  { path: "/logbook", label: "Logbook", sub: t("nav.logbook") },
+  { path: "/checklist", label: "Checklist", sub: t("nav.checklist") },
+  { path: "/ils", label: "Approach", sub: t("nav.ils") },
+  { path: "/atc", label: "ATC", sub: t("nav.atc") },
 ].map((item) => ({ ...item, href: localizePath(lang, item.path) }));
 
 // Language switch: same page, other language
@@ -26,7 +32,9 @@ const currentPath = Astro.url.pathname;
 ---
 
 <header class="site-header">
-  <a href={localizePath(lang, '/')} class="logo">Anja Boin  <span class="cursor">_</span></a>
+  <a href={localizePath(lang, "/")} class="logo">
+    Anja Boin <span class="cursor">_</span>
+  </a>
 
   <nav aria-label="Main navigation">
     <ul class="nav-list">
@@ -35,7 +43,12 @@ const currentPath = Astro.url.pathname;
           <a
             href={item.href}
             class="nav-link"
-            aria-current={currentPath === item.href || currentPath.startsWith(item.href + '/') ? 'page' : undefined}
+            aria-current={
+              currentPath === item.href ||
+              currentPath.startsWith(item.href + "/")
+                ? "page"
+                : undefined
+            }
           >
             <span class="nav-label">{item.label}</span>
             <span class="nav-sub">{item.sub}</span>
@@ -52,7 +65,7 @@ const currentPath = Astro.url.pathname;
           <a
             href={language.href}
             lang={language.code}
-            aria-current={language.code === lang ? 'true' : undefined}
+            aria-current={language.code === lang ? "true" : undefined}
           >
             {language.code.toUpperCase()}
           </a>
@@ -72,6 +85,11 @@ const currentPath = Astro.url.pathname;
     padding: 1.25rem 2rem;
     background-color: var(--color-panel);
     border-bottom: 1px solid rgba(34, 211, 238, 0.2);
+    /* Sticky header */
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--color-bg);
   }
 
   /* Logo with blinking terminal cursor */
@@ -126,7 +144,7 @@ const currentPath = Astro.url.pathname;
 
   /* Airbus logic: selectable (cyan) becomes active (green) */
   .nav-link:hover,
-  .nav-link[aria-current='page'] {
+  .nav-link[aria-current="page"] {
     color: var(--color-active);
   }
 
@@ -146,7 +164,7 @@ const currentPath = Astro.url.pathname;
     color: var(--color-active);
   }
 
-    .lang-switch a[aria-current] {
+  .lang-switch a[aria-current] {
     color: var(--color-active);
   }
 
