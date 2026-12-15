@@ -29,9 +29,10 @@ const languageLinks = Object.keys(languages).map((code) => ({
 }));
 
 const currentPath = Astro.url.pathname;
+const { sticky = true } = Astro.props;
 ---
 
-<header class="site-header">
+<header class:list={["site-header", { sticky }]}>
   <a href={localizePath(lang, "/")} class="logo">
     Anja Boin <span class="cursor">_</span>
   </a>
@@ -85,11 +86,13 @@ const currentPath = Astro.url.pathname;
     padding: 1.25rem 2rem;
     background-color: var(--color-panel);
     border-bottom: 1px solid rgba(34, 211, 238, 0.2);
-    /* Sticky header */
-    position: sticky;
-    top: 0;
     z-index: 100;
     background: var(--color-bg);
+  }
+  /* Sticky header */
+  .site-header.sticky {
+  position: sticky;
+  top: 0;
   }
 
   /* Logo with blinking terminal cursor */
