@@ -29,6 +29,7 @@ const texts = {
     sudo: 'Zugang verboten! Am Steuer sitzt hier nur die Kapitänin.',
     ils: 'Fliege einen ILS-Anflug wie ein Professioneller Pilot',
     eggFound: 'Easter Egg gefunden! 🥚 Eine alte Fliegerweisheit:',
+    atari: 'Lade vom Kassettenrekorder… ⏳',
   },
   en: {
     welcome: 'Welcome aboard! Type "help" to see the available commands.',
@@ -54,6 +55,7 @@ const texts = {
     ils: 'Fly an ILS approach as a professional pilot',
     sudo: 'Permission denied. Only the captain flies this one.',
     eggFound: 'Easter egg found! 🥚 An old pilot\'s wisdom:',
+    atari: 'Loading from cassette… ⏳',
   },
   nl: {
     welcome: 'Welkom aan boord! Typ "help" voor een lijst met commando\'s.',
@@ -79,6 +81,7 @@ const texts = {
     ils: 'Vlieg een ILS-nadering als een professionele piloot',
     sudo: 'Toegang verboden! Alleen de gezagvoerder heeft toestemming om hier te vliegen.',
     eggFound: 'Easter egg gevonden! 🥚 Een oude vliegerswijsheid:',
+    atari: 'Laden van de cassetterecorder… ⏳',
   },
 };
 
@@ -91,6 +94,7 @@ const config = {
     checklist: localizePath(lang, '/checklist'),
     atc: localizePath(lang, '/atc'),
     ils: localizePath(lang, '/ils'),
+    snake: localizePath(lang, '/logbook/snake'),
   },
   // Pilot sayings, in English: the language of aviation
   sayings: [
@@ -297,6 +301,13 @@ const config = {
       },
       navigating: () => print('Navigating to Maldives… just kidding, type "help". 😉'),
       easteregg: () => print('Nice one! You just found your easter egg 🥚!'),
+      atari: () => {
+        print(config.text.atari, 'system');
+        setTimeout(() => {
+          window.location.href = config.paths.snake;
+        }, 1500);
+      },
+      snake: () => goTo(config.paths.snake, 'Snake'),
       hello: () => print('Hello. Nice to meet you on my website.'),
       whoami: () => print(config.text.whoami),
       preflight: () => goTo(config.paths.preflight, 'Preflight'),

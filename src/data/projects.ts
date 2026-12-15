@@ -1,5 +1,23 @@
 // Projects shown in the logbook, newest first
 export const projects = [
+    {
+    slug: 'snake',
+    date: '2026-12',
+    flight: 'SNK-01',
+    aircraft: 'JavaScript · Canvas',
+    route: 'Atari → Browser',
+    github: 'https://github.com/AnjaBoin/www.loumia.nl',
+    title: {
+      de: 'Snake',
+      en: 'Snake',
+      nl: 'Snake',
+    },
+    summary: {
+      de: 'Neuauflage meines allerersten Spiels vom Atari: eine Schlange, die kleine Flugzeuge frisst.',
+      en: 'A remake of my very first game on the Atari: a snake that eats little aircraft.',
+      nl: 'Een remake van mijn allereerste spel op de Atari: een slang die vliegtuigjes opvreet.',
+    },
+  },
   {
     slug: 'loumia',
     date: '2026-12',

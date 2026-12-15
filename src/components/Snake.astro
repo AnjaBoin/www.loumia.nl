@@ -1,0 +1,456 @@
+---
+// Snake game: a remake of my very first game on the Atari
+---
+
+<section class="snake-game">
+  <!-- Score and record, above the board -->
+  <div class="scoreboard" aria-live="polite">
+    <span>Score <strong id="snake-score">0</strong></span>
+    <span>Record <strong id="snake-record">0</strong></span>
+  </div>
+
+  <canvas
+    id="snake-board"
+    class="board"
+    width="400"
+    height="400"
+    tabindex="0"
+    aria-label="Snake game board. Click or press Space to start, use the arrow keys to steer."
+  ></canvas>
+
+  <!-- Touch controls: only shown on touch screens -->
+  <div class="touch-controls">
+    <button type="button" class="control-up" data-direction="up" aria-label="Up">▲</button>
+    <button type="button" class="control-left" data-direction="left" aria-label="Left">◀</button>
+    <button type="button" class="control-down" data-direction="down" aria-label="Down">▼</button>
+    <button type="button" class="control-right" data-direction="right" aria-label="Right">▶</button>
+  </div>
+</section>
+
+<style>
+  .snake-game {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 2rem 0;
+  }
+
+  .scoreboard {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 400px;
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--color-muted);
+  }
+
+  .scoreboard strong {
+    margin-left: 0.5rem;
+    color: var(--color-caution);
+  }
+
+  .board {
+    width: 100%;
+    max-width: 400px;
+    height: auto;
+    border: 1px solid rgba(34, 211, 238, 0.3);
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  .board:focus-visible {
+    outline: 2px dashed var(--color-active);
+    outline-offset: 4px;
+  }
+
+  /* Touch controls: a cross of four buttons, hidden on computers */
+  .touch-controls {
+    display: none;
+    grid-template-areas:
+      '. up .'
+      'left down right';
+    grid-template-columns: repeat(3, 4rem);
+    gap: 0.5rem;
+  }
+
+  @media (hover: none) and (pointer: coarse) {
+    .touch-controls {
+      display: grid;
+    }
+  }
+
+  .touch-controls button {
+    height: 4rem;
+    background-color: var(--color-panel);
+    border: 1px solid var(--color-armed);
+    border-radius: 6px;
+    font-size: 1.5rem;
+    color: var(--color-armed);
+    touch-action: manipulation; /* no double-tap zoom on fast taps */
+  }
+
+  .touch-controls button:active {
+    background-color: var(--color-active);
+    color: var(--color-bg);
+  }
+
+  .control-up {
+    grid-area: up;
+  }
+
+  .control-left {
+    grid-area: left;
+  }
+
+  .control-down {
+    grid-area: down;
+  }
+
+  .control-right {
+    grid-area: right;
+  }
+</style>
+
+<script>
+  type Cell = { x: number; y: number };
+
+  // Board settings
+  const GRID_SIZE = 20; // number of cells per row and per column
+  const CELL_SIZE = 20; // size of one cell in pixels
+  const BOARD_SIZE = GRID_SIZE * CELL_SIZE; // size of the board in pixels
+  const TICK_MS = 150; // time between two steps in milliseconds (lower is faster)
+
+  const canvas = document.querySelector<HTMLCanvasElement>('#snake-board');
+  const context = canvas?.getContext('2d');
+
+  // Use the site colours from the CSS variables, so the game matches the design
+  const styles = getComputedStyle(document.documentElement);
+  const colors = {
+    background: styles.getPropertyValue('--color-bg').trim(),
+    grid: styles.getPropertyValue('--color-grid').trim(),
+    snake: styles.getPropertyValue('--color-active').trim(),
+    food: styles.getPropertyValue('--color-caution').trim(),
+    text: styles.getPropertyValue('--color-text').trim(),
+  };
+
+  // Directions, by key (arrow keys and W, A, S, D) and by touch button
+  const UP = { x: 0, y: -1 };
+  const DOWN = { x: 0, y: 1 };
+  const LEFT = { x: -1, y: 0 };
+  const RIGHT = { x: 1, y: 0 };
+
+  const KEY_DIRECTIONS: Record<string, Cell> = {
+    arrowup: UP,
+    arrowdown: DOWN,
+    arrowleft: LEFT,
+    arrowright: RIGHT,
+    w: UP,
+    s: DOWN,
+    a: LEFT,
+    d: RIGHT,
+  };
+
+  const BUTTON_DIRECTIONS: Record<string, Cell> = {
+    up: UP,
+    down: DOWN,
+    left: LEFT,
+    right: RIGHT,
+  };
+
+  // Game state: filled in by resetGame()
+  let snake: Cell[] = [];
+  let direction = RIGHT;
+  let nextDirection = RIGHT;
+  let food: Cell = { x: 0, y: 0 };
+
+  // Score of the current game and the best score ever in this browser
+  const RECORD_KEY = 'snake-record';
+  let score = 0;
+  let record = loadRecord();
+
+  const scoreElement = document.querySelector('#snake-score');
+  const recordElement = document.querySelector('#snake-record');
+
+  // Read the record from the browser; storage can be unavailable, e.g. in private mode
+  function loadRecord() {
+    try {
+      return Number(localStorage.getItem(RECORD_KEY)) || 0;
+    } catch {
+      return 0;
+    }
+  }
+
+  // Save a new record in the browser
+  function saveRecord() {
+    try {
+      localStorage.setItem(RECORD_KEY, String(record));
+    } catch {
+      // Not possible to save: the record is then only kept until the page is closed
+    }
+  }
+
+  // Show the current score and record above the board
+  function updateScoreboard() {
+    if (scoreElement) scoreElement.textContent = String(score);
+    if (recordElement) recordElement.textContent = String(record);
+  }
+
+  // Check whether a cell is part of the snake
+  function isOnSnake(cell: Cell) {
+    return snake.some((segment) => segment.x === cell.x && segment.y === cell.y);
+  }
+
+  // Pick a random cell that is not occupied by the snake
+  function randomFreeCell() {
+    let cell: Cell;
+    do {
+      cell = {
+        x: Math.floor(Math.random() * GRID_SIZE),
+        y: Math.floor(Math.random() * GRID_SIZE),
+      };
+    } while (isOnSnake(cell));
+    return cell;
+  }
+
+  // Put everything back to the starting position
+  function resetGame() {
+    snake = [
+      { x: 10, y: 10 },
+      { x: 9, y: 10 },
+      { x: 8, y: 10 },
+    ];
+    direction = RIGHT;
+    nextDirection = RIGHT;
+    food = randomFreeCell();
+    score = 0;
+    updateScoreboard();
+  }
+
+  // Change direction, unless it is the opposite: the snake cannot turn back into itself
+  function steer(newDirection: Cell) {
+    const isOpposite = newDirection.x === -direction.x && newDirection.y === -direction.y;
+    if (!isOpposite) {
+      nextDirection = newDirection;
+    }
+  }
+
+  // Draw the dark background and the grid lines
+  function drawBoard(ctx: CanvasRenderingContext2D) {
+    ctx.fillStyle = colors.background;
+    ctx.fillRect(0, 0, BOARD_SIZE, BOARD_SIZE);
+
+    ctx.strokeStyle = colors.grid;
+    ctx.lineWidth = 1;
+
+    for (let i = 0; i <= GRID_SIZE; i++) {
+      const position = i * CELL_SIZE + 0.5; // +0.5 gives sharp 1-pixel lines
+
+      // Vertical line
+      ctx.beginPath();
+      ctx.moveTo(position, 0);
+      ctx.lineTo(position, BOARD_SIZE);
+      ctx.stroke();
+
+      // Horizontal line
+      ctx.beginPath();
+      ctx.moveTo(0, position);
+      ctx.lineTo(BOARD_SIZE, position);
+      ctx.stroke();
+    }
+  }
+
+  // Draw every cell of the snake as a small square
+  function drawSnake(ctx: CanvasRenderingContext2D) {
+    ctx.fillStyle = colors.snake;
+
+    for (const segment of snake) {
+      ctx.fillRect(
+        segment.x * CELL_SIZE + 1, // +1 and -2 leave a small gap between segments
+        segment.y * CELL_SIZE + 1,
+        CELL_SIZE - 2,
+        CELL_SIZE - 2
+      );
+    }
+  }
+
+  // Draw the food as a small amber aircraft, the same shape as the favicon
+  function drawFood(ctx: CanvasRenderingContext2D) {
+    ctx.save(); // remember the normal drawing settings
+
+    // Move to the cell of the food and shrink the 64x64 drawing to one cell
+    ctx.translate(food.x * CELL_SIZE, food.y * CELL_SIZE);
+    ctx.scale(CELL_SIZE / 64, CELL_SIZE / 64);
+
+    // Rotate 45 degrees around the centre, so the aircraft climbs
+    ctx.translate(32, 32);
+    ctx.rotate(Math.PI / 4);
+    ctx.translate(-32, -32);
+
+    ctx.fillStyle = colors.food;
+
+    // Fuselage
+    ctx.fillRect(29, 5, 6, 52);
+
+    // Wings
+    ctx.beginPath();
+    ctx.moveTo(32, 22);
+    ctx.lineTo(5, 37);
+    ctx.lineTo(5, 42);
+    ctx.lineTo(32, 33);
+    ctx.lineTo(59, 42);
+    ctx.lineTo(59, 37);
+    ctx.closePath();
+    ctx.fill();
+
+    // Tail
+    ctx.beginPath();
+    ctx.moveTo(32, 47);
+    ctx.lineTo(21, 55);
+    ctx.lineTo(21, 58);
+    ctx.lineTo(32, 54);
+    ctx.lineTo(43, 58);
+    ctx.lineTo(43, 55);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.restore(); // back to the normal drawing settings
+  }
+
+  // Dark layer with a title and a line of text on top of the board
+  function drawMessage(ctx: CanvasRenderingContext2D, title: string, subtitle: string) {
+    ctx.fillStyle = 'rgba(11, 18, 32, 0.75)';
+    ctx.fillRect(0, 0, BOARD_SIZE, BOARD_SIZE);
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    ctx.fillStyle = colors.food;
+    ctx.font = 'bold 28px "JetBrains Mono", monospace';
+    ctx.fillText(title, BOARD_SIZE / 2, BOARD_SIZE / 2 - 20);
+
+    ctx.fillStyle = colors.text;
+    ctx.font = '14px "JetBrains Mono", monospace';
+    ctx.fillText(subtitle, BOARD_SIZE / 2, BOARD_SIZE / 2 + 20);
+  }
+
+  // Move one step. Returns false when the snake crashes.
+  function moveSnake() {
+    direction = nextDirection; // apply the direction chosen by the player
+
+    const head = snake[0];
+    const newHead = { x: head.x + direction.x, y: head.y + direction.y };
+
+    // Crash into the edge of the board?
+    const hitWall =
+      newHead.x < 0 || newHead.x >= GRID_SIZE || newHead.y < 0 || newHead.y >= GRID_SIZE;
+
+    // Crash into itself? The tail moves away this step, unless the snake grows.
+    const ateFood = newHead.x === food.x && newHead.y === food.y;
+    const body = ateFood ? snake : snake.slice(0, -1);
+    const hitSelf = body.some((segment) => segment.x === newHead.x && segment.y === newHead.y);
+
+    if (hitWall || hitSelf) {
+      return false;
+    }
+
+    snake.unshift(newHead); // add the new head at the front
+
+    if (ateFood) {
+      // Keep the tail, so the snake grows by one segment, and place new food
+      food = randomFreeCell();
+      score++;
+
+      // New record? Remember it straight away
+      if (score > record) {
+        record = score;
+        saveRecord();
+      }
+
+      updateScoreboard();
+    } else {
+      snake.pop(); // remove the last segment of the tail
+    }
+
+    return true;
+  }
+
+  // Draw the complete board: background, then the food, then the snake on top
+  function draw(ctx: CanvasRenderingContext2D) {
+    drawBoard(ctx);
+    drawFood(ctx);
+    drawSnake(ctx);
+  }
+
+  if (context && canvas) {
+    const ctx = context;
+    let loopId: number | undefined;
+
+    // 'ready' = start screen, 'playing' = in a game, 'over' = game over
+    let gameState: 'ready' | 'playing' | 'over' = 'ready';
+
+    // The game loop: every tick, move one step and draw everything again
+    function tick() {
+      const isAlive = moveSnake();
+      draw(ctx);
+
+      if (!isAlive) {
+        gameState = 'over';
+        clearInterval(loopId); // stop the game loop
+        drawMessage(ctx, 'GAME OVER', 'Press Space or tap to play again');
+      }
+    }
+
+    // Start a new game from the beginning
+    function startGame() {
+      clearInterval(loopId); // make sure no old game loop is still running
+      resetGame();
+      gameState = 'playing';
+      draw(ctx);
+      loopId = window.setInterval(tick, TICK_MS);
+    }
+
+    // Keyboard: steer while playing; start with Space or Enter when the board is selected
+    document.addEventListener('keydown', (event) => {
+      const key = event.key.toLowerCase();
+      const newDirection = KEY_DIRECTIONS[key];
+
+      if (gameState === 'playing' && newDirection) {
+        event.preventDefault(); // stop the arrow keys from scrolling the page
+        steer(newDirection);
+        return;
+      }
+
+      const isStartKey = key === ' ' || key === 'enter';
+      if (gameState !== 'playing' && isStartKey && document.activeElement === canvas) {
+        event.preventDefault(); // stop Space from scrolling the page
+        startGame();
+      }
+    });
+
+    // Click or tap on the board: select it, and start when not playing
+    canvas.addEventListener('click', () => {
+      canvas.focus();
+      if (gameState !== 'playing') startGame();
+    });
+
+    // Touch buttons: steer, and start a game first when needed
+    document.querySelectorAll<HTMLButtonElement>('.touch-controls button').forEach((button) => {
+      button.addEventListener('click', () => {
+        const newDirection = BUTTON_DIRECTIONS[button.dataset.direction ?? ''];
+        if (!newDirection) return;
+
+        if (gameState !== 'playing') startGame();
+        steer(newDirection);
+      });
+    });
+
+    // Start screen
+    resetGame();
+    draw(ctx);
+    drawMessage(ctx, 'SNAKE', 'Press Space or tap to start');
+  }
+</script>

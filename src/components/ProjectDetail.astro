@@ -1,5 +1,6 @@
 ---
 import { getLangFromUrl, useTranslations, localizePath } from '../i18n/ui';
+import Snake from './Snake.astro';
 
 const { project } = Astro.props;
 
@@ -43,6 +44,9 @@ const Content = contentFile?.Content;
   <a href={project.github} class="button" target="_blank" rel="noopener">
     {t('project.github')} →
   </a>
+
+  <!-- Live demo, only on the Snake project page -->
+  {project.slug === 'snake' ? <Snake /> : null}
 
   {Content && (
     <div class="project-content">
