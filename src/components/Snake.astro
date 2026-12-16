@@ -9,14 +9,17 @@
     <span>Record <strong id="snake-record">0</strong></span>
   </div>
 
-  <canvas
-    id="snake-board"
-    class="board"
-    width="400"
-    height="400"
-    tabindex="0"
-    aria-label="Snake game board. Click or press Space to start, use the arrow keys to steer."
-  ></canvas>
+  <!-- The screen wraps the canvas, so the Atari mode can add a frame and scanlines -->
+  <div class="screen">
+    <canvas
+      id="snake-board"
+      class="board"
+      width="400"
+      height="400"
+      tabindex="0"
+      aria-label="Snake game board. Click or press Space to start, use the arrow keys to steer."
+    ></canvas>
+  </div>
 
   <!-- Touch controls: only shown on touch screens -->
   <div class="touch-controls">
@@ -53,9 +56,16 @@
     color: var(--color-caution);
   }
 
-  .board {
+  .screen {
+    position: relative;
     width: 100%;
     max-width: 400px;
+    line-height: 0; /* no gap under the canvas */
+  }
+
+  .board {
+    display: block;
+    width: 100%;
     height: auto;
     border: 1px solid rgba(34, 211, 238, 0.3);
     border-radius: 6px;
@@ -65,6 +75,65 @@
   .board:focus-visible {
     outline: 2px dashed var(--color-active);
     outline-offset: 4px;
+  }
+
+  /* ---------- Atari mode: only when the page is opened with ?mode=atari ---------- */
+
+  /* Wooden frame, like an old game console */
+  .atari-mode .screen {
+    max-width: 432px;
+    padding: 16px 16px 28px;
+    border-radius: 10px;
+    background:
+      repeating-linear-gradient(
+        90deg,
+        #5a3a1e 0 6px,
+        #6b4626 6px 9px,
+        #4e3219 9px 15px,
+        #62401f 15px 19px
+      );
+    box-shadow:
+      0 8px 24px rgba(0, 0, 0, 0.5),
+      inset 0 0 0 2px rgba(0, 0, 0, 0.4);
+  }
+
+  /* Retro rainbow stripes in the bottom of the frame */
+  .atari-mode .screen::before {
+    content: '';
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 10px;
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(
+      90deg,
+      #e11d48 0 20%,
+      #f97316 20% 40%,
+      #facc15 40% 60%,
+      #22c55e 60% 80%,
+      #22d3ee 80% 100%
+    );
+  }
+
+  .atari-mode .board {
+    border: none;
+    border-radius: 4px;
+  }
+
+  /* Scanlines and a dark edge on top of the board, like an old TV */
+  .atari-mode .screen::after {
+    content: '';
+    position: absolute;
+    inset: 16px 16px 28px;
+    border-radius: 4px;
+    pointer-events: none; /* clicks still reach the canvas underneath */
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0.25) 0 1px,
+      transparent 1px 3px
+    );
+    box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.6);
   }
 
   /* Touch controls: a cross of four buttons, hidden on computers */
@@ -117,6 +186,12 @@
 
 <script>
   type Cell = { x: number; y: number };
+  type ColorStandard = 'blue';
+  type ColorSpecial = 'magenta' | 'orange';
+  type IconType = 'plane' | 'suitcase' | 'cloud';
+  type SpecialType = ColorSpecial | IconType; // may appear only once in the snake
+  type ItemType = ColorStandard | SpecialType; // everything that can lie on the board
+  type SegmentType = 'head' | ItemType; // everything that can be part of the snake
 
   // Board settings
   const GRID_SIZE = 20; // number of cells per row and per column
@@ -124,17 +199,31 @@
   const BOARD_SIZE = GRID_SIZE * CELL_SIZE; // size of the board in pixels
   const TICK_MS = 150; // time between two steps in milliseconds (lower is faster)
 
+  // Special items: each one can only be in the snake once
+  const SPECIAL_TYPES: SpecialType[] = ['magenta', 'orange', 'plane', 'suitcase', 'cloud'];
+
+  // Secret Atari mode: switched on when the address ends with ?mode=atari
+  const isAtariMode = new URLSearchParams(window.location.search).get('mode') === 'atari';
+  if (isAtariMode) {
+    document.querySelector('.snake-game')?.classList.add('atari-mode');
+  }
+
   const canvas = document.querySelector<HTMLCanvasElement>('#snake-board');
   const context = canvas?.getContext('2d');
 
   // Use the site colours from the CSS variables, so the game matches the design
   const styles = getComputedStyle(document.documentElement);
+  const cssColor = (name: string) => styles.getPropertyValue(name).trim();
   const colors = {
-    background: styles.getPropertyValue('--color-bg').trim(),
-    grid: styles.getPropertyValue('--color-grid').trim(),
-    snake: styles.getPropertyValue('--color-active').trim(),
-    food: styles.getPropertyValue('--color-caution').trim(),
-    text: styles.getPropertyValue('--color-text').trim(),
+    background: cssColor('--color-bg'),
+    grid: cssColor('--color-grid'),
+    head: cssColor('--color-active'),
+    blue: cssColor('--color-armed'),
+    magenta: cssColor('--color-magenta'),
+    orange: cssColor('--color-caution'),
+    icon: cssColor('--color-bg'), // icons are dark shapes on a blue square
+    title: cssColor('--color-caution'),
+    text: cssColor('--color-text'),
   };
 
   // Directions, by key (arrow keys and W, A, S, D) and by touch button
@@ -162,10 +251,12 @@
   };
 
   // Game state: filled in by resetGame()
-  let snake: Cell[] = [];
+  let snake: Cell[] = []; // positions, the first one is the head
+  let segmentTypes: SegmentType[] = []; // what each part of the snake looks like
   let direction = RIGHT;
   let nextDirection = RIGHT;
   let food: Cell = { x: 0, y: 0 };
+  let foodType: ItemType = 'blue';
 
   // Score of the current game and the best score ever in this browser
   const RECORD_KEY = 'snake-record';
@@ -216,6 +307,20 @@
     return cell;
   }
 
+  // Pick a random kind of food: blue is always possible,
+  // a special item only when it is not in the snake yet
+  function randomItemType() {
+    const availableSpecials = SPECIAL_TYPES.filter((type) => !segmentTypes.includes(type));
+    const choices: ItemType[] = ['blue', ...availableSpecials];
+    return choices[Math.floor(Math.random() * choices.length)];
+  }
+
+  // Place a new piece of food of a random kind
+  function placeFood() {
+    food = randomFreeCell();
+    foodType = randomItemType();
+  }
+
   // Put everything back to the starting position
   function resetGame() {
     snake = [
@@ -223,9 +328,10 @@
       { x: 9, y: 10 },
       { x: 8, y: 10 },
     ];
+    segmentTypes = ['head', 'blue', 'blue'];
     direction = RIGHT;
     nextDirection = RIGHT;
-    food = randomFreeCell();
+    placeFood();
     score = 0;
     updateScoreboard();
   }
@@ -235,6 +341,146 @@
     const isOpposite = newDirection.x === -direction.x && newDirection.y === -direction.y;
     if (!isOpposite) {
       nextDirection = newDirection;
+    }
+  }
+
+  // ---------- Drawing ----------
+
+  // Draw inside one cell, on a 64 x 64 drawing area, so all shapes use the same scale
+  function drawInCell(ctx: CanvasRenderingContext2D, cell: Cell, drawShape: () => void) {
+    ctx.save();
+    ctx.translate(cell.x * CELL_SIZE, cell.y * CELL_SIZE);
+    ctx.scale(CELL_SIZE / 64, CELL_SIZE / 64);
+    drawShape();
+    ctx.restore();
+  }
+
+  // Filled circle on the 64 x 64 drawing area
+  function circle(ctx: CanvasRenderingContext2D, x: number, y: number, radius: number) {
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Square with slightly rounded corners and a small gap around it
+  function square(ctx: CanvasRenderingContext2D, color: string) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.roundRect(4, 4, 56, 56, 8);
+    ctx.fill();
+  }
+
+  // A plain coloured square
+  function drawColorSquare(ctx: CanvasRenderingContext2D, cell: Cell, color: string) {
+    drawInCell(ctx, cell, () => square(ctx, color));
+  }
+
+  // A blue square with an icon on top, made a bit smaller so it fits inside the square
+  function drawIconSquare(ctx: CanvasRenderingContext2D, cell: Cell, drawIcon: () => void) {
+    drawInCell(ctx, cell, () => {
+      square(ctx, colors.blue);
+
+      ctx.translate(32, 32);
+      ctx.scale(0.7, 0.7);
+      ctx.translate(-32, -32);
+
+      ctx.fillStyle = colors.icon;
+      ctx.strokeStyle = colors.icon;
+      drawIcon();
+    });
+  }
+
+  // Head: a green square with two eyes looking in the direction of movement
+  function drawHead(ctx: CanvasRenderingContext2D, cell: Cell) {
+    drawInCell(ctx, cell, () => {
+      square(ctx, colors.head);
+
+      // The eyes sit forward, on both sides of the direction of movement
+      const sideX = -direction.y;
+      const sideY = direction.x;
+      ctx.fillStyle = colors.background;
+      circle(ctx, 32 + direction.x * 12 + sideX * 12, 32 + direction.y * 12 + sideY * 12, 6);
+      circle(ctx, 32 + direction.x * 12 - sideX * 12, 32 + direction.y * 12 - sideY * 12, 6);
+    });
+  }
+
+  // Aircraft: the same shape as the favicon, climbing at 45 degrees
+  function planeShape(ctx: CanvasRenderingContext2D) {
+    ctx.translate(32, 32);
+    ctx.rotate(Math.PI / 4);
+    ctx.translate(-32, -32);
+
+    // Fuselage
+    ctx.fillRect(29, 5, 6, 52);
+
+    // Wings
+    ctx.beginPath();
+    ctx.moveTo(32, 22);
+    ctx.lineTo(5, 37);
+    ctx.lineTo(5, 42);
+    ctx.lineTo(32, 33);
+    ctx.lineTo(59, 42);
+    ctx.lineTo(59, 37);
+    ctx.closePath();
+    ctx.fill();
+
+    // Tail
+    ctx.beginPath();
+    ctx.moveTo(32, 47);
+    ctx.lineTo(21, 55);
+    ctx.lineTo(21, 58);
+    ctx.lineTo(32, 54);
+    ctx.lineTo(43, 58);
+    ctx.lineTo(43, 55);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Suitcase: a rounded case with a handle on top
+  function suitcaseShape(ctx: CanvasRenderingContext2D) {
+    // Handle
+    ctx.lineWidth = 5;
+    ctx.strokeRect(24, 10, 16, 12);
+
+    // Case
+    ctx.beginPath();
+    ctx.roundRect(8, 20, 48, 36, 6);
+    ctx.fill();
+
+    // Two straps, in the colour of the square underneath
+    ctx.fillStyle = colors.blue;
+    ctx.fillRect(20, 20, 4, 36);
+    ctx.fillRect(40, 20, 4, 36);
+  }
+
+  // Cloud: three overlapping circles on a flat bottom
+  function cloudShape(ctx: CanvasRenderingContext2D) {
+    circle(ctx, 20, 38, 12);
+    circle(ctx, 34, 30, 16);
+    circle(ctx, 48, 38, 11);
+    ctx.fillRect(20, 38, 28, 12);
+  }
+
+  // Draw one part of the snake or a piece of food, depending on its kind
+  function drawSegment(ctx: CanvasRenderingContext2D, cell: Cell, type: SegmentType) {
+    switch (type) {
+      case 'head':
+        drawHead(ctx, cell);
+        break;
+      case 'blue':
+      case 'magenta':
+      case 'orange':
+        drawColorSquare(ctx, cell, colors[type]);
+        break;
+      case 'plane':
+        drawIconSquare(ctx, cell, () => planeShape(ctx));
+        break;
+      case 'suitcase':
+        drawIconSquare(ctx, cell, () => suitcaseShape(ctx));
+        break;
+      case 'cloud':
+        drawIconSquare(ctx, cell, () => cloudShape(ctx));
+        break;
     }
   }
 
@@ -263,61 +509,11 @@
     }
   }
 
-  // Draw every cell of the snake as a small square
+  // Draw the snake from tail to head, so the head is always on top
   function drawSnake(ctx: CanvasRenderingContext2D) {
-    ctx.fillStyle = colors.snake;
-
-    for (const segment of snake) {
-      ctx.fillRect(
-        segment.x * CELL_SIZE + 1, // +1 and -2 leave a small gap between segments
-        segment.y * CELL_SIZE + 1,
-        CELL_SIZE - 2,
-        CELL_SIZE - 2
-      );
+    for (let i = snake.length - 1; i >= 0; i--) {
+      drawSegment(ctx, snake[i], segmentTypes[i]);
     }
-  }
-
-  // Draw the food as a small amber aircraft, the same shape as the favicon
-  function drawFood(ctx: CanvasRenderingContext2D) {
-    ctx.save(); // remember the normal drawing settings
-
-    // Move to the cell of the food and shrink the 64x64 drawing to one cell
-    ctx.translate(food.x * CELL_SIZE, food.y * CELL_SIZE);
-    ctx.scale(CELL_SIZE / 64, CELL_SIZE / 64);
-
-    // Rotate 45 degrees around the centre, so the aircraft climbs
-    ctx.translate(32, 32);
-    ctx.rotate(Math.PI / 4);
-    ctx.translate(-32, -32);
-
-    ctx.fillStyle = colors.food;
-
-    // Fuselage
-    ctx.fillRect(29, 5, 6, 52);
-
-    // Wings
-    ctx.beginPath();
-    ctx.moveTo(32, 22);
-    ctx.lineTo(5, 37);
-    ctx.lineTo(5, 42);
-    ctx.lineTo(32, 33);
-    ctx.lineTo(59, 42);
-    ctx.lineTo(59, 37);
-    ctx.closePath();
-    ctx.fill();
-
-    // Tail
-    ctx.beginPath();
-    ctx.moveTo(32, 47);
-    ctx.lineTo(21, 55);
-    ctx.lineTo(21, 58);
-    ctx.lineTo(32, 54);
-    ctx.lineTo(43, 58);
-    ctx.lineTo(43, 55);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.restore(); // back to the normal drawing settings
   }
 
   // Dark layer with a title and a line of text on top of the board
@@ -328,7 +524,7 @@
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
-    ctx.fillStyle = colors.food;
+    ctx.fillStyle = colors.title;
     ctx.font = 'bold 28px "JetBrains Mono", monospace';
     ctx.fillText(title, BOARD_SIZE / 2, BOARD_SIZE / 2 - 20);
 
@@ -336,6 +532,15 @@
     ctx.font = '14px "JetBrains Mono", monospace';
     ctx.fillText(subtitle, BOARD_SIZE / 2, BOARD_SIZE / 2 + 20);
   }
+
+  // Draw the complete board: background, then the food, then the snake on top
+  function draw(ctx: CanvasRenderingContext2D) {
+    drawBoard(ctx);
+    drawSegment(ctx, food, foodType);
+    drawSnake(ctx);
+  }
+
+  // ---------- Game logic ----------
 
   // Move one step. Returns false when the snake crashes.
   function moveSnake() {
@@ -360,8 +565,11 @@
     snake.unshift(newHead); // add the new head at the front
 
     if (ateFood) {
-      // Keep the tail, so the snake grows by one segment, and place new food
-      food = randomFreeCell();
+      // The eaten item travels along: it becomes the part right behind the head
+      segmentTypes.splice(1, 0, foodType);
+
+      // New food only after the splice, so an eaten special item is not offered again
+      placeFood();
       score++;
 
       // New record? Remember it straight away
@@ -376,13 +584,6 @@
     }
 
     return true;
-  }
-
-  // Draw the complete board: background, then the food, then the snake on top
-  function draw(ctx: CanvasRenderingContext2D) {
-    drawBoard(ctx);
-    drawFood(ctx);
-    drawSnake(ctx);
   }
 
   if (context && canvas) {

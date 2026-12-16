@@ -95,6 +95,7 @@ const config = {
     atc: localizePath(lang, '/atc'),
     ils: localizePath(lang, '/ils'),
     snake: localizePath(lang, '/logbook/snake'),
+    atari: localizePath(lang, '/atari'),
   },
   // Pilot sayings, in English: the language of aviation
   sayings: [
@@ -304,8 +305,8 @@ const config = {
       atari: () => {
         print(config.text.atari, 'system');
         setTimeout(() => {
-          window.location.href = config.paths.snake;
-        }, 1500);
+          window.location.href = config.paths.atari;
+        }, 800);
       },
       snake: () => goTo(config.paths.snake, 'Snake'),
       hello: () => print('Hello. Nice to meet you on my website.'),
