@@ -1,0 +1,421 @@
+---
+// Boarding pass: visitors enter the three easter egg codes; the server checks them
+import { getLangFromUrl, localizePath } from '../i18n/ui';
+
+const lang = getLangFromUrl(Astro.url);
+
+// All texts per language
+const texts = {
+  de: {
+    title: 'Boarding Pass',
+    intro:
+      'Auf dieser Website sind drei Easter Eggs versteckt. Jedes gibt dir einen Boarding-Code. Findest du alle drei?',
+    passenger: 'Passagier',
+    passengerPlaceholder: 'Dein Name',
+    gates: {
+      f12: 'Gate 1 · Schau unter die Motorhaube',
+      egg: 'Gate 2 · Sprich mit dem Terminal',
+      atari: 'Gate 3 · Sammle 5 besondere Blöcke im originalen Atari-Spiel',
+    },
+    codePlaceholder: 'Code',
+    checkIn: 'Check-in',
+    boarded: 'BOARDED',
+    wrong: 'Noch nicht ganz',
+    success: 'Cleared for take-off! Du hast alle drei Easter Eggs gefunden.',
+    successContact: 'Schick mir gern eine Nachricht über ATC, ich freue mich darüber!',
+    contactLink: 'Zu ATC / Kontakt',
+    error: 'Der Tower antwortet gerade nicht. Versuche es später noch einmal.',
+  },
+  en: {
+    title: 'Boarding Pass',
+    intro:
+      'Three easter eggs are hidden on this website. Each one gives you a boarding code. Can you find all three?',
+    passenger: 'Passenger',
+    passengerPlaceholder: 'Your name',
+    gates: {
+      f12: 'Gate 1 · Look under the hood',
+      egg: 'Gate 2 · Talk to the terminal',
+      atari: 'Gate 3 · Collect 5 special blocks in the original Atari game',
+    },
+    codePlaceholder: 'Code',
+    checkIn: 'Check in',
+    boarded: 'BOARDED',
+    wrong: 'Not quite yet',
+    success: 'Cleared for take-off! You found all three easter eggs.',
+    successContact: 'Feel free to send me a message via ATC, I would love to hear from you!',
+    contactLink: 'To ATC / Contact',
+    error: 'The tower is not responding right now. Please try again later.',
+  },
+  nl: {
+    title: 'Boarding pass',
+    intro:
+      'Op deze website zijn drie easter eggs verstopt. Elk geeft je een boardingcode. Vind jij ze alle drie?',
+    passenger: 'Passagier',
+    passengerPlaceholder: 'Je naam',
+    gates: {
+      f12: 'Gate 1 · Kijk onder de motorkap',
+      egg: 'Gate 2 · Praat met de terminal',
+      atari: 'Gate 3 · Verzamel 5 bijzondere blokjes in het originele Atari-spel',
+    },
+    codePlaceholder: 'Code',
+    checkIn: 'Inchecken',
+    boarded: 'BOARDED',
+    wrong: 'Nog niet helemaal',
+    success: 'Cleared for take-off! Je hebt alle drie de easter eggs gevonden.',
+    successContact: 'Stuur me gerust een berichtje via ATC, daar word ik blij van!',
+    contactLink: 'Naar ATC / contact',
+    error: 'De toren reageert even niet. Probeer het later nog eens.',
+  },
+};
+
+const t = texts[lang as keyof typeof texts] ?? texts.de;
+const eggs = ['f12', 'egg', 'atari'] as const;
+
+// Texts the script needs, passed on through a data attribute
+const scriptConfig = JSON.stringify({ boarded: t.boarded, wrong: t.wrong, error: t.error });
+---
+
+<section class="boarding" data-config={scriptConfig}>
+  <form class="pass" novalidate>
+    <!-- Main part of the ticket -->
+    <div class="pass-main">
+      <header class="pass-header">
+        <span class="airline">✈ LOUMIA AIR</span>
+        <h1>{t.title}</h1>
+      </header>
+
+      <p class="intro">{t.intro}</p>
+
+      <label class="field">
+        <span class="label">{t.passenger}</span>
+        <input type="text" name="passenger" placeholder={t.passengerPlaceholder} autocomplete="name" />
+      </label>
+
+      {
+        eggs.map((egg) => (
+          <label class="field gate" data-egg={egg}>
+            <span class="label">{t.gates[egg]}</span>
+            <span class="code-row">
+              <input
+                type="text"
+                name={egg}
+                placeholder={t.codePlaceholder}
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <span class="stamp" aria-live="polite" />
+            </span>
+          </label>
+        ))
+      }
+
+      <button type="submit" class="check-in">{t.checkIn}</button>
+
+      <p class="message" aria-live="polite" hidden></p>
+    </div>
+
+    <!-- Tear-off stub on the right -->
+    <aside class="pass-stub" aria-hidden="true">
+      <span class="stub-row"><small>FROM</small> CKPT</span>
+      <span class="stub-row"><small>TO</small> CODE</span>
+      <span class="stub-row"><small>SEAT</small> 1A</span>
+      <span class="barcode"></span>
+    </aside>
+  </form>
+
+  <!-- Shown when all three codes are correct -->
+  <div class="success" hidden>
+    <p class="success-title">{t.success}</p>
+    <p>{t.successContact}</p>
+    <a href={localizePath(lang, '/atc')}>{t.contactLink} →</a>
+  </div>
+</section>
+
+<style>
+  .boarding {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+    padding: 3rem 1rem;
+  }
+
+  .pass {
+    display: flex;
+    width: 100%;
+    max-width: 960px;
+    background-color: var(--color-panel);
+    border: 1px solid rgba(34, 211, 238, 0.3);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .pass-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.5rem 2rem;
+  }
+
+  .pass-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    border-bottom: 1px solid rgba(34, 211, 238, 0.3);
+    padding-bottom: 0.75rem;
+  }
+
+  .airline {
+    font-family: var(--font-mono);
+    letter-spacing: 0.15em;
+    color: var(--color-armed);
+  }
+
+  .pass-header h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .intro {
+    margin: 0;
+    color: var(--color-muted);
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .label {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--color-muted);
+  }
+
+  .code-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .field input {
+    flex: 1;
+    padding: 0.6rem 0.8rem;
+    background-color: var(--color-bg);
+    border: 1px solid rgba(34, 211, 238, 0.4);
+    border-radius: 6px;
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    color: var(--color-text);
+  }
+
+  .gate input {
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .field input:focus-visible {
+    outline: 2px solid var(--color-armed);
+    outline-offset: 2px;
+  }
+
+  /* Stamp next to each code: green when boarded, amber when wrong */
+  .stamp {
+    min-width: 8rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: bold;
+    letter-spacing: 0.1em;
+  }
+
+  .gate[data-state='ok'] input {
+    border-color: var(--color-active);
+  }
+
+  .gate[data-state='ok'] .stamp {
+    display: inline-block;
+    padding: 0.2rem 0.5rem;
+    border: 2px solid var(--color-active);
+    border-radius: 4px;
+    color: var(--color-active);
+    transform: rotate(-6deg);
+  }
+
+  .gate[data-state='wrong'] input {
+    border-color: var(--color-caution);
+  }
+
+  .gate[data-state='wrong'] .stamp {
+    color: var(--color-caution);
+  }
+
+  .check-in {
+    align-self: flex-start;
+    padding: 0.7rem 1.5rem;
+    background-color: transparent;
+    border: 1px solid var(--color-armed);
+    border-radius: 6px;
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--color-armed);
+    cursor: pointer;
+  }
+
+  .check-in:hover,
+  .check-in:focus-visible {
+    background-color: var(--color-armed);
+    color: var(--color-bg);
+  }
+
+  .check-in:disabled {
+    opacity: 0.5;
+    cursor: wait;
+  }
+
+  .message {
+    margin: 0;
+    color: var(--color-caution);
+  }
+
+  /* Tear-off stub with a dashed line, like a real ticket */
+  .pass-stub {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 9rem;
+    padding: 1.5rem 1rem;
+    border-left: 2px dashed rgba(34, 211, 238, 0.4);
+    font-family: var(--font-mono);
+    color: var(--color-text);
+  }
+
+  .stub-row {
+    display: flex;
+    flex-direction: column;
+    font-size: 1.1rem;
+  }
+
+  .stub-row small {
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    color: var(--color-muted);
+  }
+
+  .barcode {
+    height: 3rem;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--color-text) 0 2px,
+      transparent 2px 4px,
+      var(--color-text) 4px 5px,
+      transparent 5px 8px
+    );
+  }
+
+  .success {
+    max-width: 960px;
+    padding: 1.5rem 2rem;
+    border: 2px solid var(--color-active);
+    border-radius: 12px;
+    text-align: center;
+  }
+
+  .success-title {
+    font-size: 1.3rem;
+    font-weight: bold;
+    color: var(--color-active);
+  }
+
+  .success a {
+    color: var(--color-armed);
+  }
+
+  /* Small screens: the stub moves below the ticket */
+  @media (max-width: 640px) {
+    .pass {
+      flex-direction: column;
+    }
+
+    .pass-main {
+      padding: 1.25rem;
+    }
+
+    .pass-stub {
+      flex-direction: row;
+      align-items: center;
+      width: auto;
+      border-left: none;
+      border-top: 2px dashed rgba(34, 211, 238, 0.4);
+    }
+
+    .barcode {
+      flex: 1;
+    }
+  }
+</style>
+
+<script>
+  import { checkBoardingPass, type EggName } from '../scripts/eggs';
+
+  const EGGS: EggName[] = ['f12', 'egg', 'atari'];
+
+  const section = document.querySelector<HTMLElement>('.boarding');
+  const form = section?.querySelector<HTMLFormElement>('.pass');
+  const button = section?.querySelector<HTMLButtonElement>('.check-in');
+  const message = section?.querySelector<HTMLElement>('.message');
+  const success = section?.querySelector<HTMLElement>('.success');
+  const config = JSON.parse(section?.dataset.config ?? '{}');
+
+  // Show the result of the check next to each code
+  function showResult(egg: EggName, isCorrect: boolean) {
+    const gate = form?.querySelector<HTMLElement>(`.gate[data-egg="${egg}"]`);
+    const stamp = gate?.querySelector<HTMLElement>('.stamp');
+    if (!gate || !stamp) return;
+
+    gate.dataset.state = isCorrect ? 'ok' : 'wrong';
+    stamp.textContent = isCorrect ? config.boarded : config.wrong;
+  }
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!button || !message || !success) return;
+
+    // Collect the entered codes
+    const formData = new FormData(form);
+    const codes = Object.fromEntries(
+      EGGS.map((egg) => [egg, String(formData.get(egg) ?? '').trim()]),
+    ) as Record<EggName, string>;
+
+    button.disabled = true;
+    message.hidden = true;
+
+    const result = await checkBoardingPass(codes);
+    button.disabled = false;
+
+    if (!result) {
+      message.textContent = config.error;
+      message.hidden = false;
+      return;
+    }
+
+    // Only stamp the gates that have a code filled in
+    EGGS.forEach((egg) => {
+      if (codes[egg]) showResult(egg, result.results[egg]);
+    });
+
+    success.hidden = !result.allCorrect;
+    if (result.allCorrect) {
+      success.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  });
+</script>

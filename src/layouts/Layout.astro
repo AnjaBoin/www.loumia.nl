@@ -1,13 +1,14 @@
 ---
 // Global styles and fonts, loaded once for every page
-import '../styles/global.css';
-import '@fontsource/inter';
-import '@fontsource/jetbrains-mono';
-import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
+import "../styles/global.css";
+import "@fontsource/inter";
+import "@fontsource/jetbrains-mono";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import ConsoleEgg from "../components/ConsoleEgg.astro";
 
 // Props passed in by each page; German is the default language
-const { title, lang = 'de', stickyHeader = true } = Astro.props;
+const { title, lang = "de", stickyHeader = true } = Astro.props;
 ---
 
 <!doctype html>
@@ -22,21 +23,12 @@ const { title, lang = 'de', stickyHeader = true } = Astro.props;
   </head>
   <body>
     <Header sticky={stickyHeader} />
-<main>
-   <!-- Page content is inserted here -->
-  <slot />
-</main>
-<Footer />
-<script>
-      // Easter egg for developers who open the browser console
-      console.log(
-        '%c✈ From cockpit to code',
-        'color: #4ADE80; font-family: monospace; font-size: 16px; font-weight: bold;'
-      );
-      console.log(
-        '%cHello, dude! Yeah, could not resist the look of my website, did ye now? Well, I will tell you; it is made with Astro, CSS animations and a lot of curiosity...',
-        'color: #22D3EE; font-family: monospace;'
-      );
-    </script>
+    <main>
+      <!-- Page content is inserted here -->
+      <slot />
+    </main>
+    <Footer />
+
+    <ConsoleEgg />
   </body>
 </html>

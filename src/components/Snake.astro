@@ -1,5 +1,9 @@
 ---
 // Snake game: a remake of my very first game on the Atari
+import { getLangFromUrl, useTranslations } from '../i18n/ui';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
 ---
 
 <section class="snake-game">
@@ -8,6 +12,9 @@
     <span>Score <strong id="snake-score">0</strong></span>
     <span>Record <strong id="snake-record">0</strong></span>
   </div>
+
+  <!-- Easter egg 3/3: only shown in Atari mode, after collecting all special items -->
+  <p class="egg-code" id="snake-egg-code" aria-live="polite" hidden></p>
 
   <!-- The screen wraps the canvas, so the Atari mode can add a frame and scanlines -->
   <div class="screen">
@@ -28,6 +35,13 @@
     <button type="button" class="control-down" data-direction="down" aria-label="Down">▼</button>
     <button type="button" class="control-right" data-direction="right" aria-label="Right">▶</button>
   </div>
+
+  <!-- Hint to the secret Atari version; hidden in Atari mode -->
+  <aside class="secret-hint">
+    <p class="hint-title">📼 {t('snake.hintTitle')}</p>
+    <p>{t('snake.hintQuestion')}</p>
+    <p>{t('snake.hintTerminal')}</p>
+  </aside>
 </section>
 
 <style>
@@ -54,6 +68,45 @@
   .scoreboard strong {
     margin-left: 0.5rem;
     color: var(--color-caution);
+  }
+
+  .egg-code {
+    max-width: 400px;
+    margin: 0;
+    padding: 0.5rem 1rem;
+    border: 1px dashed var(--color-caution);
+    border-radius: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    text-align: center;
+    color: var(--color-caution);
+  }
+
+  .secret-hint {
+    max-width: 400px;
+    padding: 1rem 1.25rem;
+    border: 1px dashed var(--color-caution);
+    border-radius: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--color-muted);
+  }
+
+  .secret-hint p {
+    margin: 0 0 0.4rem;
+  }
+
+  .secret-hint p:last-child {
+    margin-bottom: 0;
+  }
+
+  .hint-title {
+    color: var(--color-caution);
+  }
+
+  /* In Atari mode you have already found it */
+  .atari-mode .secret-hint {
+    display: none;
   }
 
   .screen {
@@ -185,6 +238,8 @@
 </style>
 
 <script>
+  import { fetchEggCode } from '../scripts/eggs';
+
   type Cell = { x: number; y: number };
   type ColorStandard = 'blue';
   type ColorSpecial = 'magenta' | 'orange';
@@ -206,6 +261,19 @@
   const isAtariMode = new URLSearchParams(window.location.search).get('mode') === 'atari';
   if (isAtariMode) {
     document.querySelector('.snake-game')?.classList.add('atari-mode');
+  }
+
+  // Easter egg 3/3: the code is fetched once, when all special items are in the snake
+  const eggCodeElement = document.querySelector<HTMLElement>('#snake-egg-code');
+  let eggCodeShown = false;
+
+  async function showEggCode() {
+    eggCodeShown = true;
+    const code = await fetchEggCode('atari');
+    if (!code || !eggCodeElement) return;
+
+    eggCodeElement.textContent = `★ All items collected! Boarding code 3/3: ${code}`;
+    eggCodeElement.hidden = false;
   }
 
   const canvas = document.querySelector<HTMLCanvasElement>('#snake-board');
@@ -567,6 +635,12 @@
     if (ateFood) {
       // The eaten item travels along: it becomes the part right behind the head
       segmentTypes.splice(1, 0, foodType);
+
+      // Atari mode: all special items collected? Then reveal the boarding code
+      const hasAllSpecials = SPECIAL_TYPES.every((type) => segmentTypes.includes(type));
+      if (isAtariMode && hasAllSpecials && !eggCodeShown) {
+        showEggCode();
+      }
 
       // New food only after the splice, so an eaten special item is not offered again
       placeFood();

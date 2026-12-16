@@ -57,6 +57,9 @@ export const ui = {
     'ils.flyLeft': 'Nach links fliegen',
     'ils.flyRight': 'Nach rechts fliegen',
     'ils.flyDown': 'Nach unten fliegen',
+    'snake.hintTitle': 'Psst… es gibt auch eine geheime Originalversion dieses Spiels.',
+    'snake.hintQuestion': 'Auf welchem Gerät hat Anja angefangen zu programmieren?',
+    'snake.hintTerminal': 'Tippe die Antwort in das Terminal auf der Startseite.',
   },
   en: {
     'nav.preflight': 'About me',
@@ -106,6 +109,9 @@ export const ui = {
     'ils.flyLeft': 'Fly left',
     'ils.flyRight': 'Fly right',
     'ils.flyDown': 'Fly down',
+    'snake.hintTitle': 'Psst… there is also a secret original version of this game.',
+    'snake.hintQuestion': 'On which machine did Anja start programming?',
+    'snake.hintTerminal': 'Type the answer into the terminal on the homepage.',
   },
   nl: {
     'nav.preflight': 'Over mij',
@@ -155,6 +161,9 @@ export const ui = {
     'ils.flyLeft': 'Naar links vliegen',
     'ils.flyRight': 'Naar rechts vliegen',
     'ils.flyDown': 'Omlaag vliegen',
+    'snake.hintTitle': 'Psst… er bestaat ook een geheime, originele versie van dit spel.',
+    'snake.hintQuestion': 'Op welk apparaat begon Anja met programmeren?',
+    'snake.hintTerminal': 'Typ het antwoord in de terminal op de homepage.',
   },
 } as const;
 

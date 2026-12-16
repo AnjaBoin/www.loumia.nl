@@ -19,6 +19,7 @@ const texts = {
       'loop       Das Flugzeug macht eine Rolle',
       'clear      Bildschirm leeren',
       'ils        Fliege einen ILS-Anflug',
+      'boarding   Dein Boarding Pass: finde 3 Easter Eggs',
     ],
     whoami: 'Anja Boin – Pilotin und angehende Fachinformatikerin für Anwendungsentwicklung. From cockpit to code.',
     navigating: 'Kurs auf',
@@ -30,6 +31,8 @@ const texts = {
     ils: 'Fliege einen ILS-Anflug wie ein Professioneller Pilot',
     eggFound: 'Easter Egg gefunden! 🥚 Eine alte Fliegerweisheit:',
     atari: 'Lade vom Kassettenrekorder… ⏳',
+    eggCode: 'Boarding-Code 2/3',
+    boardingHint: 'Trage ihn auf deinem Boarding Pass ein: tippe "boarding"',
   },
   en: {
     welcome: 'Welcome aboard! Type "help" to see the available commands.',
@@ -45,6 +48,7 @@ const texts = {
       'loop       The aircraft makes a roll',
       'clear      Clear the screen',
       'ils        Fly an ILS approach',
+      'boarding   Your boarding pass: find 3 easter eggs',
     ],
     whoami: 'Anja Boin – pilot and aspiring application developer. From cockpit to code.',
     navigating: 'Heading to',
@@ -56,6 +60,8 @@ const texts = {
     sudo: 'Permission denied. Only the captain flies this one.',
     eggFound: 'Easter egg found! 🥚 An old pilot\'s wisdom:',
     atari: 'Loading from cassette… ⏳',
+    eggCode: 'Boarding code 2/3',
+    boardingHint: 'Enter it on your boarding pass: type "boarding"',
   },
   nl: {
     welcome: 'Welkom aan boord! Typ "help" voor een lijst met commando\'s.',
@@ -71,6 +77,7 @@ const texts = {
       'loop       Het vliegtuig maakt een looping',
       'clear      Scherm leegmaken',
       'ils        Vlieg een ILS-nadering',
+      'boarding   Je boarding pass: vind 3 easter eggs',
     ],
     whoami: 'Anja Boin – piloot en aankomend applicatieontwikkelaar. From cockpit to code.',
     navigating: 'Koers naar',
@@ -82,6 +89,8 @@ const texts = {
     sudo: 'Toegang verboden! Alleen de gezagvoerder heeft toestemming om hier te vliegen.',
     eggFound: 'Easter egg gevonden! 🥚 Een oude vliegerswijsheid:',
     atari: 'Laden van de cassetterecorder… ⏳',
+    eggCode: 'Boardingcode 2/3',
+    boardingHint: 'Vul hem in op je boarding pass: typ "boarding"',
   },
 };
 
@@ -96,6 +105,7 @@ const config = {
     ils: localizePath(lang, '/ils'),
     snake: localizePath(lang, '/logbook/snake'),
     atari: localizePath(lang, '/atari'),
+    boarding: localizePath(lang, '/boarding'),
   },
   // Pilot sayings, in English: the language of aviation
   sayings: [
@@ -265,6 +275,7 @@ const config = {
 </style>
 
 <script>
+  import { fetchEggCode } from '../scripts/eggs';
   const terminal = document.querySelector<HTMLElement>('.terminal');
 
   if (terminal) {
@@ -301,7 +312,6 @@ const config = {
         config.text.helpList.forEach((line: string) => print(line, 'help'));
       },
       navigating: () => print('Navigating to Maldives… just kidding, type "help". 😉'),
-      easteregg: () => print('Nice one! You just found your easter egg 🥚!'),
       atari: () => {
         print(config.text.atari, 'system');
         setTimeout(() => {
@@ -316,6 +326,7 @@ const config = {
       checklist: () => goTo(config.paths.checklist, 'Checklist'),
       atc: () => goTo(config.paths.atc, 'ATC'),
       ils: () => goTo(config.paths.ils, 'ILS approach'),
+      boarding: () => goTo(config.paths.boarding, 'Boarding'),
       takeoff: () => {
         const aircraft = document.querySelector<HTMLButtonElement>('.aircraft-button');
         if (aircraft) {
@@ -330,12 +341,17 @@ const config = {
         output.innerHTML = '';
       },
       sudo: () => print(config.text.sudo, 'error'),
-      easteregg: () => {
+      egg: () => {
         const sayings: string[] = config.sayings;
         const saying = sayings[Math.floor(Math.random() * sayings.length)];
         print(config.text.eggFound, 'system');
         print(`"${saying}"`, 'success');
         printImage(config.eggImage, 'Easter egg');
+        fetchEggCode('egg').then((code) => {
+          if (!code) return;
+          print(`${config.text.eggCode}: ${code}`, 'system');
+          print(config.text.boardingHint, 'system');
+        });
       },
       loop: () => {
         const aircraft = document.querySelector<HTMLButtonElement>('.aircraft-button');
@@ -352,8 +368,8 @@ const config = {
     };
 
     // Hidden alias: "hallo" does the same as "hello"
-    commands['easter-egg'] = commands.easteregg;
-    commands.egg = commands.easteregg;
+    commands['easter-egg'] = commands.egg;
+    commands.easteregg = commands.egg;
     commands.navigate = commands.navigating;
     commands.hallo = commands.hello;
     commands.hi = commands.hello;
