@@ -7,7 +7,7 @@ Mijn vader was hoofd Automatisering bij Rijkswaterstaat in Arnhem en ging onder 
 
 Natuurlijk kon ik er niet met mijn vingers van afblijven.
 
-<img class="float-right" src="/images/atari.png" alt="Atari game computer met cassetterecorder" />
+<img class="float-right" src="/images/atari.webp" alt="Atari game computer met cassetterecorder" />
 
 Al jong begon ik te programmeren, op een <mark>Atari</mark> met een nogal eigentijds cassetterecordertje waarop ik mijn programma's bewaarde. Een van mijn eerste creaties was een spelletje met een rups die korrels opat en bij elke hap een stukje langer werd. Simpel? Absoluut. Fascinerend? Zonder twijfel!
 

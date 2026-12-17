@@ -8,7 +8,7 @@ My father was Head of Automation at Rijkswaterstaat in Arnhem, responsible for t
 
 Naturally, I couldn't resist exploring them.
 
-<img class="float-right" src="/images/atari.png" alt="Atari home computer with cassette program recorder" />
+<img class="float-right" src="/images/atari.webp" alt="Atari home computer with cassette program recorder" />
 
 I started programming at a young age, even on an <mark>Atari</mark> connected to a rather peculiar little tape recorder that stored my code. One of my early creations was a game featuring a caterpillar that ate little dots and grew longer with every bite. Simple? Absolutely. Fascinating? Without a doubt.
 

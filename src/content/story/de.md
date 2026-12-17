@@ -7,7 +7,7 @@ Mein Vater war Leiter der Automatisierung bei Rijkswaterstaat (die niederländis
 
 Natürlich konnte ich die Finger nicht davon lassen.
 
-<img class="float-right" src="/images/atari.png" alt="Atari Konsole mit Kassettenrekorder" />
+<img class="float-right" src="/images/atari.webp" alt="Atari Konsole mit Kassettenrekorder" />
 
 Schon früh begann ich, mich mit Programmierung zu beschäftigen. Damals noch auf einem <mark>Atari</mark>, zusammen mit einem ziemlich eigenartigen kleinen Kassettenrekorder, auf dem ich meinen Code speichern konnte. Eines meiner ersten Spiele handelte von einer Raupe, die kleine Körner auffraß und dabei immer länger wurde. Ziemlich simpel? Absolut. Faszinierend? Auf jeden Fall!
 
