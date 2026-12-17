@@ -2,32 +2,43 @@
 
 **From cockpit to code.**
 
-[English](#english) · [Deutsch](#deutsch)
+**English** · [Deutsch](README.de.md) · [Nederlands](README.nl.md)
+
+Live: [www.loumia.nl](https://www.loumia.nl)
 
 ---
 
-## English
+## About
 
-### About
+This is the source code of my portfolio website. After more than twenty years as an airline pilot, most recently as a captain, I am retraining as a software developer (Fachinformatikerin für Anwendungsentwicklung). This website is both my portfolio and one of my projects: I designed and built it myself.
 
-This is the source code of my personal portfolio website. After more than twenty years as an airline pilot, most recently as a captain, I am retraining as a software developer (Fachinformatikerin für Anwendungsentwicklung). This website is both my portfolio and one of my projects: I designed and built it myself.
+The design is inspired by the cockpit. The colours follow the logic of Airbus cockpit displays: cyan for what you can select, green for what is active, amber for accents and magenta for highlights.
 
-The design is inspired by the cockpit. The colours follow the logic of Airbus cockpit displays: cyan for what you can select, green for what is active, and amber for accents.
+## Features
 
-### Features
-
-- **Interactive aircraft:** click the aircraft and it rolls down the runway, takes off, flies a loop and departs. Built with CSS animations in three nested layers (position, pitch and loop).
-- **Cockpit-inspired design:** dark theme with a subtle moving-map grid, made with CSS only.
-- **Dual navigation terms:** aviation terms with plain equivalents, such as *Preflight / About me* and *Logbook / Projects*.
+- **Interactive aircraft:** click the aircraft and it rolls down the runway, takes off and departs. The terminal command `loop` adds a loop. Built with CSS animations in three nested layers (position, pitch and loop).
+- **Interactive terminal:** a terminal in aviation style, with commands such as `help`, `whoami`, `preflight`, `logbook`, `takeoff` and `loop`, plus command history with the arrow keys.
+- **Pages with dual terms:** aviation terms with plain equivalents:
+  - *Preflight / About me:* my career as an interactive flight route
+  - *Logbook / Projects:* my projects as entries in a pilot's logbook, each with its own detail page
+  - *Checklist / Skills:* my skills with a status, like a real checklist
+  - *ATC / Contact:* a contact form
+- **Mini games:**
+  - *ILS approach:* fly an instrument approach and keep both needles centred. An idea of my son.
+  - *Snake:* a remake of one of my very first games, which I once wrote on an Atari, now in JavaScript on a canvas.
+- **Easter eggs:** there are a few hidden surprises on this website. How to find them stays a secret. 😉
+- **Three languages:** German (default), English and Dutch, with Astro's built-in i18n routing.
 - **Accessibility:** keyboard-friendly controls, semantic HTML and support for `prefers-reduced-motion`.
 
-### Tech stack
+## Tech stack
 
 - [Astro](https://astro.build)
-- HTML, CSS (custom properties, keyframe animations), JavaScript
+- TypeScript, HTML and CSS (custom properties, keyframe animations)
+- Canvas API and SVG for the games, instruments and illustrations
+- PHP with [PHPMailer](https://github.com/PHPMailer/PHPMailer) for the contact form and server-side checks
 - Self-hosted fonts via Fontsource (Inter, JetBrains Mono)
 
-### Getting started
+## Getting started
 
 ```bash
 npm install
@@ -36,69 +47,29 @@ npm run dev
 
 The site then runs at `http://localhost:4321`.
 
+Note: the development server does not run PHP. The contact form and everything that needs the server only work on the live website.
+
 To build the production version:
 
 ```bash
 npm run build
 ```
 
-### Roadmap
+## Deployment
 
-- [ ] Interactive terminal (`help`, `preflight`, `logbook`, `takeoff`)
-- [ ] Pages: Preflight, Logbook, Checklist, ATC
-- [ ] Fully trilingual: German, English, Dutch
-- [ ] Project pages with screenshots and code explanations
+The site is hosted as static files. After `npm run build`, the contents of `dist/` are uploaded to the web folder on the server.
 
-### Author
+Some files are deliberately not part of this repository. They live on the server only, in a private folder next to the web folder, out of reach of the internet:
 
-Anja Boin
+- the mail settings for the contact form
+- PHPMailer
+- the server-side data for the hidden surprises
 
----
+## Roadmap
 
-## Deutsch
+- [ ] Automatic deployment with GitHub Actions
+- [ ] More projects in the logbook
 
-### Über das Projekt
+## Author
 
-Dies ist der Quellcode meiner persönlichen Portfolio-Website. Nach über zwanzig Jahren als Verkehrspilotin, zuletzt als Kapitänin, schule ich zur Fachinformatikerin für Anwendungsentwicklung um. Diese Website ist zugleich mein Portfolio und eines meiner Projekte: Ich habe sie selbst entworfen und gebaut.
-
-Das Design ist vom Cockpit inspiriert. Die Farben folgen der Logik der Airbus-Cockpitdisplays: Cyan für Auswählbares, Grün für Aktives und Amber für Akzente.
-
-### Funktionen
-
-- **Interaktives Flugzeug:** Ein Klick auf das Flugzeug, und es rollt über die Startbahn, hebt ab, fliegt einen Looping und fliegt davon. Umgesetzt mit CSS-Animationen in drei verschachtelten Ebenen (Position, Längsneigung und Looping).
-- **Cockpit-inspiriertes Design:** dunkles Theme mit einem dezenten Moving-Map-Raster, nur mit CSS umgesetzt.
-- **Doppelte Navigationsbegriffe:** Begriffe aus der Luftfahrt mit verständlicher Entsprechung, etwa *Preflight / About me* und *Logbook / Projects*.
-- **Barrierefreiheit:** per Tastatur bedienbar, semantisches HTML und Unterstützung für `prefers-reduced-motion`.
-
-### Technologien
-
-- [Astro](https://astro.build)
-- HTML, CSS (Custom Properties, Keyframe-Animationen), JavaScript
-- Selbst gehostete Schriften über Fontsource (Inter, JetBrains Mono)
-
-### Lokal starten
-
-```bash
-npm install
-npm run dev
-```
-
-Die Website läuft dann unter `http://localhost:4321`.
-
-Produktionsversion erstellen:
-
-```bash
-npm run build
-```
-
-### Geplant
-
-- [ ] Interaktives Terminal (`help`, `preflight`, `logbook`, `takeoff`)
-- [ ] Seiten: Preflight, Logbook, Checklist, ATC
-- [ ] Vollständig dreisprachig: Deutsch, Englisch, Niederländisch
-- [ ] Projektseiten mit Screenshots und Code-Erklärungen
-
-### Autorin
-
-Anja Boin
-"# www.loumia.nl" 
+Anja Boin · [www.loumia.nl](https://www.loumia.nl) · [www.anjaboin.com](https://www.anjaboin.com)
