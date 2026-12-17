@@ -262,6 +262,17 @@ const t = useTranslations(lang);
   const isAtariMode = new URLSearchParams(window.location.search).get('mode') === 'atari';
   if (isAtariMode) {
     document.querySelector('.snake-game')?.classList.add('atari-mode');
+
+    // Once everything has loaded, bring the board exactly to the middle of the screen
+    window.addEventListener('load', () => {
+      const board = document.querySelector<HTMLElement>('.screen');
+      const prefersLessMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      board?.scrollIntoView({ behavior: prefersLessMotion ? 'auto' : 'smooth', block: 'center' });
+
+      // Select the board, so Space starts the game straight away
+      document.querySelector<HTMLCanvasElement>('#snake-board')?.focus({ preventScroll: true });
+    });
   }
 
   // Easter egg 3/3: the code is fetched once, when all special items are in the snake
@@ -273,7 +284,7 @@ const t = useTranslations(lang);
     const code = await fetchEggCode('atari');
     if (!code || !eggCodeElement) return;
 
-    eggCodeElement.textContent = `★ All items collected! Boarding code 3/3: ${code}\nP.S. These days my favourite machine to code on is an Apple MacBook.`;
+    eggCodeElement.textContent = `★ All items collected! Boarding code 3/3: ${code}\nAnja's favourite machine to code on is an Apple MacBook.`;
     eggCodeElement.hidden = false;
   }
 
