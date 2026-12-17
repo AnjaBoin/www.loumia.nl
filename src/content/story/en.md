@@ -54,6 +54,6 @@ I enjoy programming because it combines analytical thinking, creativity and prob
 
 I may have traded the cockpit for a development environment, but one thing hasn't changed:
 
-I'm still curious about what's possible — and always looking for the next destination.
+I'm still curious about what's possible and always looking for the next destination.
 
 **From cockpit to code. The adventure continues.**

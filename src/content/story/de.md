@@ -44,7 +44,7 @@ Diesmal steht <mark>Java</mark> auf dem Lehrplan – eine Programmiersprache, mi
 
 Während meines Praktikums bei der Bruckmann Steuerungstechnik GmbH konnte ich erste praktische Erfahrungen sammeln. Dort entwickelte ich unter anderem ein Personalverwaltungsprojekt sowie eine eigene Version von <mark>Conways Game of Life</mark>.
 
-Außerdem arbeite ich an dieser Website – ebenfalls ein Projekt, bei dem ich neue Ideen ausprobieren und meine Kenntnisse erweitern kann.
+Außerdem arbeite ich an dieser Website; ebenfalls ein Projekt, bei dem ich neue Ideen ausprobieren und meine Kenntnisse erweitern kann.
 
 ### Neugierig bleiben. Neues entdecken.
 
@@ -52,6 +52,6 @@ Was mir am Programmieren gefällt, ist die Verbindung aus analytischem Denken, K
 
 Ich habe zwar das Cockpit gegen eine Entwicklungsumgebung eingetauscht, aber eines ist gleich geblieben:
 
-**Ich bin neugierig geblieben – und immer auf der Suche nach neuen Möglichkeiten und Zielen.**
+**Ich bin neugierig geblieben und immer auf der Suche nach neuen Möglichkeiten und Zielen.**
 
 *Vom Cockpit zum Code. Das Abenteuer geht weiter.*
