@@ -83,7 +83,5 @@ Und ich habe gelernt, wie wichtig Barrierefreiheit ist. Nach einem Hinweis eines
 
 ## Nächste Schritte
 
-- Eine verschlüsselte Verbindung (HTTPS)
 - Automatisches Veröffentlichen: Bei jeder Änderung auf GitHub wird die Website von selbst aktualisiert
 - Eine Live-Demo meines Game of Life im Browser
-- Ein ILS-Spiel: Halte das Flugzeug auf dem Gleitpfad

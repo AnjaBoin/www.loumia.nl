@@ -18,6 +18,8 @@ I also spent countless hours playing adventure and RPG games, including Police Q
 
 Around 2000, when I was 28 and had just completed my pilot training, my interest in computers took a more technical turn. I became fascinated by <mark>machine language</mark> and started studying it independently. I also enjoyed taking programs apart, exploring how they worked and experimenting with modifications.
 
+<img class="float-left" src="/images/anja-pilot.webp" alt="Anja as captain" />
+
 Then came aviation. Programming moved into the background while I pursued my career as a pilot. But the curiosity never really went away.
 
 During the COVID years, I picked it up again through the Dutch Nederland Leert Door programme, which offered a wide range of free training courses.
@@ -36,7 +38,7 @@ What initially seemed like a setback eventually opened the door to something I h
 
 Through a German vocational reintegration programme (Teilhabe am Arbeitsleben), I found the opportunity to pursue formal training as a Software Developer.
 
-<img class="float-left" src="/images/gameoflife.png" alt="John Conways Game of Life" />
+<img class="float-right" src="/images/gameoflife.png" alt="John Conways Game of Life" />
 
 And here I am, back where my curiosity first began.
 

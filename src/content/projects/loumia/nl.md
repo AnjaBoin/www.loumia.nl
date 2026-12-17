@@ -83,7 +83,5 @@ En ik heb geleerd hoe belangrijk toegankelijkheid is. Na een tip van een klasgen
 
 ## Volgende stappen
 
-- Een beveiligde verbinding (HTTPS)
 - Automatisch publiceren: bij elke wijziging op GitHub wordt de website vanzelf bijgewerkt
 - Een live demo van mijn Game of Life in de browser
-- Een ILS-game: houd het vliegtuig op het glijpad

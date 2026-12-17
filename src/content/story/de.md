@@ -17,6 +17,8 @@ Daneben verbrachte ich viele Stunden mit Adventure- und Rollenspielen wie *Polic
 
 Um das Jahr 2000, als ich mit 28 Jahren gerade meine Pilotenausbildung abgeschlossen hatte, wurde mein Interesse an Computern wieder intensiver. Besonders faszinierte mich die <mark>Maschinensprache</mark>. Ich beschäftigte mich eigenständig damit, Programme auf einer sehr grundlegenden Ebene zu verstehen, auseinanderzunehmen und zu verändern. Auch bestehende Software genauer unter die Lupe zu nehmen und mit Änderungen zu experimentieren, reizte mich damals sehr.
 
+<img class="float-left" src="/images/anja-pilot.webp" alt="Anja als Kapitänin" />
+
 Dann kam die Fliegerei. Während meiner Zeit als Pilot rückte das Programmieren zunächst in den Hintergrund. Ganz verschwunden war die Begeisterung allerdings nie.
 
 Während der Corona-Jahre griff ich das Thema wieder auf. Über das niederländische Weiterbildungsprogramm *Nederland Leert Door* (übersetzt *Niederlande lernt weiter*) wurden damals zahlreiche kostenlose Schulungen angeboten, die ich für einen beruflichen Neustart nutzte.
@@ -34,7 +36,7 @@ Was zunächst wie ein Rückschlag aussah, eröffnete mir gleichzeitig die Mögli
 
 Über eine berufliche Wiedereingliederungsmaßnahme in Deutschland (*Teilhabe am Arbeitsleben*) erhielt ich die Möglichkeit, eine Umschulung zur **Fachinformatikerin für Anwendungsentwicklung** zu beginnen.
 
-<img class="float-left" src="/images/gameoflife.png" alt="John Conways Game of Life" />
+<img class="float-right" src="/images/gameoflife.png" alt="John Conways Game of Life" />
 
 Und da bin ich nun: zurück bei einer meiner ersten großen Leidenschaften.
 

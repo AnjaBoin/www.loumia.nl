@@ -80,6 +80,7 @@ const t = useTranslations(lang);
     font-size: 0.9rem;
     text-align: center;
     color: var(--color-caution);
+    white-space: pre-line;
   }
 
   .secret-hint {
@@ -272,7 +273,7 @@ const t = useTranslations(lang);
     const code = await fetchEggCode('atari');
     if (!code || !eggCodeElement) return;
 
-    eggCodeElement.textContent = `★ All items collected! Boarding code 3/3: ${code}`;
+    eggCodeElement.textContent = `★ All items collected! Boarding code 3/3: ${code}\nP.S. These days my favourite machine to code on is an Apple MacBook.`;
     eggCodeElement.hidden = false;
   }
 

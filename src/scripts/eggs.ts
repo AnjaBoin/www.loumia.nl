@@ -2,11 +2,6 @@
 
 export type EggName = 'f12' | 'egg' | 'atari';
 
-export type CheckResult = {
-  results: Record<EggName, boolean>;
-  allCorrect: boolean;
-};
-
 // Ask the server for the code of an easter egg; returns null when that fails
 export async function fetchEggCode(egg: EggName): Promise<string | null> {
   try {
@@ -20,15 +15,22 @@ export async function fetchEggCode(egg: EggName): Promise<string | null> {
   }
 }
 
+export type CheckResult = {
+  results: Record<EggName, boolean>;
+  allCorrect: boolean;
+  greeting: string | null; // personal greeting, only when all codes are correct
+};
+
 // Let the server check the codes on a boarding pass; returns null when that fails
 export async function checkBoardingPass(
   codes: Record<EggName, string>,
+  passenger: string,
 ): Promise<CheckResult | null> {
   try {
     const response = await fetch('/egg.php', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ codes }),
+      body: JSON.stringify({ codes, passenger }),
     });
     if (!response.ok) return null;
 

@@ -33,6 +33,7 @@ const texts = {
     atari: 'Lade vom Kassettenrekorder… ⏳',
     eggCode: 'Boarding-Code 2/3',
     boardingHint: 'Trage ihn auf deinem Boarding Pass ein: tippe "boarding"',
+    eggCodeFact: 'Übrigens: {code} ist meine liebste Beschäftigung. ✈️',
   },
   en: {
     welcome: 'Welcome aboard! Type "help" to see the available commands.',
@@ -61,6 +62,7 @@ const texts = {
     eggFound: 'Easter egg found! 🥚 An old pilot\'s wisdom:',
     atari: 'Loading from cassette… ⏳',
     eggCode: 'Boarding code 2/3',
+    eggCodeFact: 'By the way: {code} is my favourite pastime. ✈️',
     boardingHint: 'Enter it on your boarding pass: type "boarding"',
   },
   nl: {
@@ -90,6 +92,7 @@ const texts = {
     eggFound: 'Easter egg gevonden! 🥚 Een oude vliegerswijsheid:',
     atari: 'Laden van de cassetterecorder… ⏳',
     eggCode: 'Boardingcode 2/3',
+    eggCodeFact: 'Trouwens: {code} is mijn favoriete bezigheid. ✈️',
     boardingHint: 'Vul hem in op je boarding pass: typ "boarding"',
   },
 };
@@ -119,7 +122,7 @@ const config = {
     'Always leave yourself a way out.',
     'If you can walk away from a landing, it was a good landing.',
   ],
-  eggImage: '/images/easter-egg.png',
+  eggImage: '/images/easter-egg.webp',
 };
 ---
 
@@ -256,8 +259,8 @@ const config = {
     /* Easter egg image: pops into view */
   .terminal-output :global(.line-image) {
     display: block;
-    max-width: 160px;
-    height: auto;
+    width: auto;
+    max-height: 80px;
     margin: 0.5rem 0 1rem;
     animation: pop-in 0.4s ease-out;
   }
@@ -350,6 +353,7 @@ const config = {
         fetchEggCode('egg').then((code) => {
           if (!code) return;
           print(`${config.text.eggCode}: ${code}`, 'system');
+          print(config.text.eggCodeFact.replace('{code}', code), 'success');
           print(config.text.boardingHint, 'system');
         });
       },
@@ -369,6 +373,7 @@ const config = {
 
     // Hidden alias: "hallo" does the same as "hello"
     commands['easter-egg'] = commands.egg;
+    commands.easter = commands.egg;
     commands.easteregg = commands.egg;
     commands.navigate = commands.navigating;
     commands.hallo = commands.hello;
@@ -378,6 +383,7 @@ const config = {
     commands.roll = commands.loop;
     commands.start = commands.takeoff;
     commands.fly = commands.takeoff;
+    commands.ei = commands.egg;
 
     print(config.text.welcome, 'system');
 

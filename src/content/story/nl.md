@@ -17,6 +17,8 @@ Daarnaast heb ik heel wat uurtjes zitten puzzelen in adventure- en RPG-games als
 
 Rond 2000, ik was 28 en had net mijn vliegopleiding afgerond, werd mijn interesse in computers opnieuw aangewakkerd. Vooral <mark>machinetaal</mark> fascineerde me. Ik dook er op eigen houtje in, omdat ik wilde begrijpen hoe computers en programma's op het meest basale niveau werken. Ook vond ik het geweldig om bestaande software uit elkaar te halen, onder de loep te nemen en ermee te experimenteren.
 
+<img class="float-left" src="/images/anja-pilot.webp" alt="Anja als gezagvoerder" />
+
 Toen kwam de luchtvaart, en verdween het programmeren naar de achtergrond. Maar helemaal weg is die belangstelling nooit geweest.
 
 In de coronatijd pakte ik de draad weer op. Via het programma *Nederland Leert Door* waren er toen allerlei gratis opleidingen, en daar heb ik dankbaar gebruik van gemaakt.
@@ -37,7 +39,7 @@ Via een Duits re-integratietraject (*Teilhabe am Arbeitsleben*) kreeg ik de kans
 
 En zo ben ik weer terug bij een van mijn eerste grote liefdes.
 
-<img class="float-left" src="/images/gameoflife.png" alt="John Conways Game of Life" />
+<img class="float-right" src="/images/gameoflife.png" alt="John Conways Game of Life" />
 
 Dit keer staat <mark>Java</mark> op het programma, een taal waarin ik me als een vis in het water voel. De structuur, de logica en de manier waarop je een ingewikkeld probleem opknipt in overzichtelijke stukjes: dat spreekt me enorm aan.
 

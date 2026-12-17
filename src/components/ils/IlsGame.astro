@@ -478,10 +478,27 @@ const scriptTexts = {
     });
   });
 
-  // Level buttons: start the game with the chosen level
+    // Scroll so the game sits just below the menu bar, with the whole runway in view
+  function scrollToGame() {
+    const header = document.querySelector<HTMLElement>("header");
+    const headerPosition = header ? getComputedStyle(header).position : "";
+    // A sticky or fixed menu bar stays on screen, so leave room for it
+    const headerOffset =
+      header && (headerPosition === "sticky" || headerPosition === "fixed") ? header.offsetHeight : 0;
+
+    const top = gameElement.getBoundingClientRect().top + window.scrollY - headerOffset;
+    window.scrollTo({ top, behavior: reduceMotion ? "auto" : "smooth" });
+  }
+
+  // Time for the scrolling to finish before the approach starts
+  const SCROLL_DELAY = reduceMotion ? 0 : 700;
+
+  // Level buttons: scroll to the game first, then start with the chosen level
   levelButtons.forEach((button) => {
     button.addEventListener("click", () => {
-      startGame(button.dataset.level as Level);
+      setLevelButtonsDisabled(true); // no double start while scrolling
+      scrollToGame();
+      setTimeout(() => startGame(button.dataset.level as Level), SCROLL_DELAY);
     });
   });
 

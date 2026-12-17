@@ -9,7 +9,7 @@ Klicke auf das Spielfeld, um zu beginnen. Gesteuert wird mit den Pfeiltasten ode
 ## Wie es funktioniert
 
 - **Ein Raster aus 20 × 20 Feldern**, gezeichnet auf einem `<canvas>`.
-- **Die Schlange ist eine Liste von Feldern.** Bei jedem Schritt bewegt sich die Schlange ein Feld weiter. Frisst sie ein Körnchen, wächst sie um ein Segment. Meistens sind die Körner blau, aber hin und wieder taucht auch ein andersfarbiges Körnchen oder ein besonderes Symbol auf – zum Beispiel ein Flugzeug, ein Koffer oder eine Wolke.
+- **Die Schlange ist eine Liste von Feldern.** Bei jedem Schritt bewegt sich die Schlange ein Feld weiter. Frisst sie ein Körnchen, wächst sie um ein Segment. Meistens sind die Körner blau, aber hin und wieder taucht auch ein andersfarbiges Körnchen oder ein besonderes Symbol auf; zum Beispiel ein Flugzeug, ein Koffer oder eine Wolke.
 - **Eine Game Loop** bewegt die Schlange alle 150 Millisekunden einen Schritt weiter.
 - **Kollisionen:** Gegen den Rand oder gegen sich selbst ist das Spiel vorbei.
 - **Dein Rekord** wird in deinem eigenen Browser gespeichert.

@@ -28,12 +28,13 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 // Language: only allow the languages of the site
 $allowedLanguages = ['de', 'nl', 'en'];
-// ATC page in the visitor's language (German has no language prefix on loumia.nl)
-$atcPage = $lang === 'de' ? '/atc/' : "/$lang/atc/";
 $lang = (string) ($_POST['lang'] ?? 'de');
 if (!in_array($lang, $allowedLanguages, true)) {
     $lang = 'de';
 }
+
+// ATC page in the visitor's language (German has no language prefix on loumia.nl)
+$atcPage = $lang === 'de' ? '/atc/' : "/$lang/atc/";
 
 // Honeypot: if filled in, it is a bot. Pretend everything went fine.
 if (!empty($_POST['website'])) {
@@ -74,18 +75,17 @@ try {
     $mail->CharSet = 'UTF-8';
 
     // Sender must be the Strato mailbox; replies go to the visitor
-    $mail->Subject = 'Neue Nachricht über www.loumia.nl von ' . $name;
+    $mail->setFrom($config['smtp_user'], 'loumia.nl');
     $mail->addAddress($config['mail_to']);
     $mail->addReplyTo($email, $name);
 
-    $mail->Subject = 'Neue Nachricht über die Website von ' . $name;
+    $mail->Subject = 'Neue Nachricht über www.loumia.nl von ' . $name;
     $mail->Body =
         "Name: $name\n" .
         "E-Mail: $email\n" .
-        "Sprache: $lang\n\n" .
-        "Website: www.loumia.nl\n" .
-        "Sprache: $lang\n\n" .
-        "Nachricht:\n$message\n" .;
+        "Sprache: $lang\n" .
+        "Website: www.loumia.nl\n\n" .
+        "Nachricht:\n$message\n";
 
     $mail->send();
     redirectTo($atcPage . '?status=sent');

@@ -1,0 +1,269 @@
+---
+// Winter landscape in the style of the site, shown behind the boarding pass greeting.
+// Drawn as lines in the cockpit display colours; snow and aircraft move gently.
+---
+
+<svg class="winter-scene" viewBox="0 0 760 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <!-- Stars -->
+  <circle class="star" cx="339" cy="46" r="1.0" opacity="0.38" />
+  <circle class="star" cx="556" cy="32" r="0.9" opacity="0.38" />
+  <circle class="star" cx="527" cy="62" r="0.6" opacity="0.59" />
+  <circle class="star" cx="79" cy="69" r="0.7" opacity="0.58" />
+  <circle class="star" cx="587" cy="39" r="1.5" opacity="0.7" />
+  <circle class="star" cx="604" cy="23" r="1.1" opacity="0.57" />
+  <circle class="star" cx="234" cy="19" r="1.1" opacity="0.42" />
+  <circle class="star" cx="437" cy="44" r="1.1" opacity="0.66" />
+  <circle class="star" cx="581" cy="54" r="0.7" opacity="0.66" />
+  <circle class="star" cx="200" cy="103" r="0.7" opacity="0.74" />
+  <circle class="star" cx="585" cy="23" r="1.2" opacity="0.62" />
+  <circle class="star" cx="552" cy="117" r="1.3" opacity="0.61" />
+  <circle class="star" cx="472" cy="100" r="0.9" opacity="0.79" />
+  <circle class="star" cx="723" cy="70" r="0.7" opacity="0.52" />
+  <circle class="star" cx="514" cy="95" r="1.3" opacity="0.51" />
+  <circle class="star" cx="82" cy="38" r="1.1" opacity="0.44" />
+  <circle class="star" cx="358" cy="46" r="1.4" opacity="0.58" />
+  <circle class="star" cx="692" cy="27" r="1.3" opacity="0.67" />
+  <circle class="star" cx="329" cy="95" r="1.2" opacity="0.68" />
+  <circle class="star" cx="601" cy="124" r="0.7" opacity="0.4" />
+  <circle class="star" cx="284" cy="129" r="1.2" opacity="0.39" />
+  <circle class="star" cx="726" cy="87" r="1.2" opacity="0.9" />
+  <circle class="star" cx="464" cy="80" r="1.2" opacity="0.84" />
+  <circle class="star" cx="363" cy="13" r="1.4" opacity="0.55" />
+  <circle class="star" cx="633" cy="37" r="1.0" opacity="0.47" />
+  <circle class="star" cx="302" cy="41" r="1.3" opacity="0.57" />
+  <circle class="star" cx="516" cy="28" r="0.7" opacity="0.57" />
+  <circle class="star" cx="292" cy="43" r="1.3" opacity="0.83" />
+  <circle class="star" cx="293" cy="114" r="1.5" opacity="0.73" />
+  <circle class="star" cx="397" cy="67" r="0.7" opacity="0.45" />
+  <circle class="star" cx="245" cy="67" r="0.6" opacity="0.81" />
+  <circle class="star" cx="194" cy="75" r="0.9" opacity="0.43" />
+  <circle class="star" cx="555" cy="102" r="1.1" opacity="0.53" />
+  <circle class="star" cx="136" cy="139" r="1.5" opacity="0.71" />
+  <circle class="star" cx="63" cy="124" r="1.4" opacity="0.78" />
+  <circle class="star" cx="704" cy="108" r="1.0" opacity="0.57" />
+  <circle class="star" cx="501" cy="110" r="0.7" opacity="0.39" />
+  <circle class="star" cx="221" cy="120" r="0.7" opacity="0.54" />
+
+  <!-- Crescent moon -->
+  <path class="moon" d="M652 38 A24 24 0 0 0 652 86 A30 30 0 0 1 652 38 Z" />
+
+  <!-- Aircraft with navigation lights, flying across the night sky -->
+  <g class="aircraft">
+    <path class="aircraft-body" d="M-22 0 L14 -2 C20 -2 24 0 24 1 C24 2 20 3 14 3 L-22 2 Z M-4 0 L6 -12 L10 -12 L6 1 Z M-4 2 L4 10 L8 10 L5 2 Z M-20 0 L-24 -8 L-20 -8 L-14 0 Z" />
+    <circle class="nav-light" cx="6" cy="-12" r="1.8" />
+    <circle class="strobe" cx="24" cy="1" r="1.6" />
+  </g>
+
+  <!-- Mountains with snowy peaks -->
+  <path class="mountains" d="M-6 241 L0 236 L70 182 L118 212 L196 132 L262 196 L318 158 L392 222 L462 142 L534 204 L602 160 L676 214 L760 170 L766 167 L766 346 L-6 346 Z" />
+  <path class="snow-cap" d="M178 150 L196 132 L214 150" />
+  <path class="snow-cap" d="M446 158 L462 142 L478 158" />
+  <path class="snow-cap" d="M590 172 L602 160 L614 172" />
+  <path class="snow-cap" d="M300 176 L318 158 L336 176" />
+
+  <!-- Snowy hills in front -->
+  <path class="snow-hills" d="M-6 279 Q 190 244 380 270 T 766 261 L766 346 L-6 346 Z" />
+
+  <!-- Pine trees -->
+  <g transform="translate(40 268) scale(1.0)"><path class="tree" d="M0 -42 L-11 -24 L-5 -24 L-15 -10 L-8 -10 L-19 4 L19 4 L8 -10 L15 -10 L5 -24 L11 -24 Z" /><line class="tree" x1="0" y1="4" x2="0" y2="10" /></g>
+  <g transform="translate(72 262) scale(1.35)"><path class="tree" d="M0 -42 L-11 -24 L-5 -24 L-15 -10 L-8 -10 L-19 4 L19 4 L8 -10 L15 -10 L5 -24 L11 -24 Z" /><line class="tree" x1="0" y1="4" x2="0" y2="10" /></g>
+  <g transform="translate(110 270) scale(0.8)"><path class="tree" d="M0 -42 L-11 -24 L-5 -24 L-15 -10 L-8 -10 L-19 4 L19 4 L8 -10 L15 -10 L5 -24 L11 -24 Z" /><line class="tree" x1="0" y1="4" x2="0" y2="10" /></g>
+  <g transform="translate(600 262) scale(1.2)"><path class="tree" d="M0 -42 L-11 -24 L-5 -24 L-15 -10 L-8 -10 L-19 4 L19 4 L8 -10 L15 -10 L5 -24 L11 -24 Z" /><line class="tree" x1="0" y1="4" x2="0" y2="10" /></g>
+  <g transform="translate(640 258) scale(1.5)"><path class="tree" d="M0 -42 L-11 -24 L-5 -24 L-15 -10 L-8 -10 L-19 4 L19 4 L8 -10 L15 -10 L5 -24 L11 -24 Z" /><line class="tree" x1="0" y1="4" x2="0" y2="10" /></g>
+  <g transform="translate(684 266) scale(1.0)"><path class="tree" d="M0 -42 L-11 -24 L-5 -24 L-15 -10 L-8 -10 L-19 4 L19 4 L8 -10 L15 -10 L5 -24 L11 -24 Z" /><line class="tree" x1="0" y1="4" x2="0" y2="10" /></g>
+  <g transform="translate(722 262) scale(0.85)"><path class="tree" d="M0 -42 L-11 -24 L-5 -24 L-15 -10 L-8 -10 L-19 4 L19 4 L8 -10 L15 -10 L5 -24 L11 -24 Z" /><line class="tree" x1="0" y1="4" x2="0" y2="10" /></g>
+  <g transform="translate(160 272) scale(0.65)"><path class="tree" d="M0 -42 L-11 -24 L-5 -24 L-15 -10 L-8 -10 L-19 4 L19 4 L8 -10 L15 -10 L5 -24 L11 -24 Z" /><line class="tree" x1="0" y1="4" x2="0" y2="10" /></g>
+
+  <!-- Approach lights of the runway, waiting for you -->
+  <circle class="runway-light" cx="286" cy="322" r="2.2" style="--i: 0" />
+  <circle class="runway-light" cx="309" cy="322" r="2.2" style="--i: 1" />
+  <circle class="runway-light" cx="332" cy="322" r="2.2" style="--i: 2" />
+  <circle class="runway-light" cx="355" cy="322" r="2.2" style="--i: 3" />
+  <circle class="runway-light" cx="378" cy="322" r="2.2" style="--i: 4" />
+  <circle class="runway-light" cx="401" cy="322" r="2.2" style="--i: 5" />
+  <circle class="runway-light" cx="424" cy="322" r="2.2" style="--i: 6" />
+  <circle class="runway-light" cx="447" cy="322" r="2.2" style="--i: 7" />
+  <circle class="runway-light" cx="470" cy="322" r="2.2" style="--i: 8" />
+
+  <!-- Snowflakes: each with its own speed, start time and sideways drift -->
+  <circle class="flake" cx="53" cy="52" r="1.0" style="--duration: 8.2s; --delay: -1.5s; --drift: 5px" />
+  <circle class="flake" cx="628" cy="13" r="1.1" style="--duration: 8.7s; --delay: -5.6s; --drift: -2px" />
+  <circle class="flake" cx="355" cy="308" r="1.6" style="--duration: 8.0s; --delay: -12.7s; --drift: 11px" />
+  <circle class="flake" cx="491" cy="247" r="1.5" style="--duration: 8.2s; --delay: -11.2s; --drift: -2px" />
+  <circle class="flake" cx="490" cy="82" r="1.8" style="--duration: 8.6s; --delay: -14.3s; --drift: 5px" />
+  <circle class="flake" cx="150" cy="278" r="2.5" style="--duration: 13.1s; --delay: -4.5s; --drift: -13px" />
+  <circle class="flake" cx="712" cy="133" r="1.8" style="--duration: 14.3s; --delay: -5.3s; --drift: -4px" />
+  <circle class="flake" cx="545" cy="277" r="2.2" style="--duration: 9.6s; --delay: -3.3s; --drift: -6px" />
+  <circle class="flake" cx="245" cy="205" r="2.2" style="--duration: 8.8s; --delay: -7.8s; --drift: 4px" />
+  <circle class="flake" cx="748" cy="14" r="2.6" style="--duration: 13.3s; --delay: -7.1s; --drift: -6px" />
+  <circle class="flake" cx="709" cy="309" r="2.5" style="--duration: 10.6s; --delay: -14.1s; --drift: 4px" />
+  <circle class="flake" cx="373" cy="41" r="1.4" style="--duration: 8.8s; --delay: -3.0s; --drift: -5px" />
+  <circle class="flake" cx="494" cy="319" r="2.6" style="--duration: 11.9s; --delay: -0.0s; --drift: 4px" />
+  <circle class="flake" cx="658" cy="43" r="2.3" style="--duration: 8.0s; --delay: -5.8s; --drift: -6px" />
+  <circle class="flake" cx="489" cy="91" r="1.7" style="--duration: 12.1s; --delay: -1.3s; --drift: 7px" />
+  <circle class="flake" cx="474" cy="205" r="2.2" style="--duration: 7.7s; --delay: -2.4s; --drift: -10px" />
+  <circle class="flake" cx="28" cy="77" r="1.9" style="--duration: 10.7s; --delay: -9.8s; --drift: 12px" />
+  <circle class="flake" cx="673" cy="179" r="1.2" style="--duration: 11.4s; --delay: -0.3s; --drift: -12px" />
+  <circle class="flake" cx="539" cy="71" r="1.7" style="--duration: 14.0s; --delay: -12.4s; --drift: -5px" />
+  <circle class="flake" cx="28" cy="128" r="1.3" style="--duration: 11.0s; --delay: -11.5s; --drift: 2px" />
+  <circle class="flake" cx="265" cy="278" r="1.7" style="--duration: 8.0s; --delay: -13.7s; --drift: 4px" />
+  <circle class="flake" cx="469" cy="339" r="1.9" style="--duration: 14.2s; --delay: -6.3s; --drift: 14px" />
+  <circle class="flake" cx="133" cy="272" r="1.2" style="--duration: 11.1s; --delay: -13.1s; --drift: -7px" />
+  <circle class="flake" cx="623" cy="2" r="2.2" style="--duration: 8.2s; --delay: -2.1s; --drift: -11px" />
+  <circle class="flake" cx="569" cy="31" r="1.5" style="--duration: 11.1s; --delay: -8.3s; --drift: -12px" />
+  <circle class="flake" cx="573" cy="29" r="1.4" style="--duration: 9.2s; --delay: -11.6s; --drift: 14px" />
+  <circle class="flake" cx="463" cy="287" r="1.0" style="--duration: 14.2s; --delay: -1.0s; --drift: 2px" />
+  <circle class="flake" cx="627" cy="258" r="2.0" style="--duration: 8.6s; --delay: -4.2s; --drift: 14px" />
+  <circle class="flake" cx="546" cy="244" r="1.8" style="--duration: 9.0s; --delay: -7.8s; --drift: -2px" />
+  <circle class="flake" cx="572" cy="103" r="2.3" style="--duration: 8.1s; --delay: -1.8s; --drift: 10px" />
+  <circle class="flake" cx="323" cy="37" r="2.1" style="--duration: 10.4s; --delay: -3.2s; --drift: 1px" />
+  <circle class="flake" cx="125" cy="79" r="2.5" style="--duration: 12.1s; --delay: -5.5s; --drift: -2px" />
+  <circle class="flake" cx="140" cy="239" r="1.4" style="--duration: 14.6s; --delay: -6.0s; --drift: 13px" />
+  <circle class="flake" cx="166" cy="114" r="1.3" style="--duration: 10.5s; --delay: -7.7s; --drift: 3px" />
+  <circle class="flake" cx="431" cy="100" r="1.6" style="--duration: 7.7s; --delay: -5.5s; --drift: 3px" />
+  <circle class="flake" cx="567" cy="234" r="1.7" style="--duration: 7.1s; --delay: -5.0s; --drift: 0px" />
+  <circle class="flake" cx="524" cy="32" r="1.2" style="--duration: 14.3s; --delay: -3.4s; --drift: -12px" />
+  <circle class="flake" cx="86" cy="135" r="1.4" style="--duration: 14.2s; --delay: -2.7s; --drift: -10px" />
+  <circle class="flake" cx="432" cy="132" r="1.6" style="--duration: 11.3s; --delay: -7.7s; --drift: 13px" />
+  <circle class="flake" cx="717" cy="167" r="1.1" style="--duration: 7.5s; --delay: -10.3s; --drift: 9px" />
+  <circle class="flake" cx="74" cy="137" r="2.5" style="--duration: 12.1s; --delay: -12.0s; --drift: -13px" />
+  <circle class="flake" cx="622" cy="113" r="1.1" style="--duration: 13.9s; --delay: -6.8s; --drift: 3px" />
+  <circle class="flake" cx="566" cy="213" r="2.5" style="--duration: 9.1s; --delay: -1.9s; --drift: 15px" />
+  <circle class="flake" cx="726" cy="122" r="2.5" style="--duration: 14.8s; --delay: -3.9s; --drift: -7px" />
+  <circle class="flake" cx="206" cy="159" r="2.0" style="--duration: 11.2s; --delay: -3.1s; --drift: 10px" />
+  <circle class="flake" cx="512" cy="91" r="1.4" style="--duration: 13.4s; --delay: -14.9s; --drift: -16px" />
+</svg>
+
+<style>
+  .winter-scene {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .star {
+    fill: var(--color-text);
+  }
+
+  .moon {
+    fill: var(--color-caution);
+    opacity: 0.9;
+  }
+
+  .aircraft {
+    animation: fly-across 28s linear infinite;
+  }
+
+  .aircraft-body {
+    fill: none;
+    stroke: var(--color-text);
+    stroke-width: 1.2;
+    stroke-linejoin: round;
+  }
+
+  .nav-light {
+    fill: #ef4444;
+  }
+
+  .strobe {
+    fill: var(--color-text);
+    animation: blink 1.2s steps(1) infinite;
+  }
+
+  .mountains {
+    fill: var(--color-armed);
+    fill-opacity: 0.05;
+    stroke: var(--color-armed);
+    stroke-width: 1.3;
+    stroke-linejoin: round;
+  }
+
+  .snow-cap {
+    fill: none;
+    stroke: var(--color-text);
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+
+  .snow-hills {
+    fill: var(--color-text);
+    fill-opacity: 0.07;
+    stroke: var(--color-text);
+    stroke-width: 1;
+  }
+
+  .tree {
+    fill: var(--color-bg);
+    stroke: var(--color-active);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+
+  /* Approach lights: a running light towards the runway, like a real approach lighting system */
+  .runway-light {
+    fill: var(--color-caution);
+    animation: approach-light 2.4s linear infinite;
+    animation-delay: calc(var(--i) * 0.12s);
+  }
+
+  /* Snowflakes fall through their own position, so they are spread over the whole scene */
+  .flake {
+    fill: var(--color-text);
+    opacity: 0.8;
+    animation: fall var(--duration) linear var(--delay) infinite;
+  }
+
+  @keyframes fall {
+    from {
+      transform: translate(0, -340px);
+    }
+    to {
+      transform: translate(var(--drift), 0);
+    }
+  }
+
+  @keyframes fly-across {
+    from {
+      transform: translate(-60px, 110px);
+    }
+    to {
+      transform: translate(820px, 70px);
+    }
+  }
+
+  @keyframes blink {
+    0% {
+      opacity: 1;
+    }
+    10% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes approach-light {
+    0%,
+    100% {
+      opacity: 0.35;
+    }
+    8% {
+      opacity: 1;
+    }
+  }
+
+  /* Visitors who prefer less motion get a still winter night */
+  @media (prefers-reduced-motion: reduce) {
+    .aircraft {
+      animation: none;
+      transform: translate(250px, 92px);
+    }
+
+    .strobe,
+    .runway-light,
+    .flake {
+      animation: none;
+    }
+  }
+</style>

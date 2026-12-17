@@ -83,7 +83,5 @@ And I learned how important accessibility is. After a tip from a classmate, for 
 
 ## Next steps
 
-- A secure connection (HTTPS)
 - Automatic publishing: every change on GitHub updates the website by itself
 - A live demo of my Game of Life in the browser
-- An ILS game: keep the aircraft on the glide path

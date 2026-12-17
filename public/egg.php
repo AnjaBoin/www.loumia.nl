@@ -3,7 +3,8 @@
 // The codes themselves are kept outside the website, in /private/egg-codes.php.
 //
 // GET  egg.php?egg=atari                      -> {"code": "..."}
-// POST egg.php  {"codes": {"f12": "...", ...}} -> {"results": {"f12": true, ...}, "allCorrect": true}
+// POST egg.php  {"codes": {"f12": "...", ...}, "passenger": "..."}
+//               -> {"results": {"f12": true, ...}, "allCorrect": true, "greeting": "..." or null}
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -18,6 +19,28 @@ if (!is_file($codesFile)) {
 }
 
 $codes = require $codesFile;
+
+// Find a personal greeting for this passenger, or null when there is none
+function findGreeting(string $passenger): ?string
+{
+    $greetingsFile = __DIR__ . '/../private/greetings.php';
+    if ($passenger === '' || !is_file($greetingsFile)) {
+        return null;
+    }
+
+    $greetings = require $greetingsFile;
+    $name = mb_strtolower($passenger, 'UTF-8');
+
+    foreach ($greetings as $greeting) {
+        foreach ($greeting['names'] as $part) {
+            if (mb_strpos($name, mb_strtolower($part, 'UTF-8')) !== false) {
+                return $greeting['message'];
+            }
+        }
+    }
+
+    return null;
+}
 
 // Hand out the code of one egg
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
@@ -45,9 +68,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $results[$egg] = hash_equals(strtoupper($code), $answer);
     }
 
+    $allCorrect = !in_array(false, $results, true);
+
+    // A personal greeting is only revealed when all three codes are correct
+    $passenger = trim((string) ($input['passenger'] ?? ''));
+    $greeting = $allCorrect ? findGreeting($passenger) : null;
+
     echo json_encode([
         'results'    => $results,
-        'allCorrect' => !in_array(false, $results, true),
+        'allCorrect' => $allCorrect,
+        'greeting'   => $greeting,
     ]);
     exit;
 }
