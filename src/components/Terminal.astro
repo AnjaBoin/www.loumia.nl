@@ -34,6 +34,7 @@ const texts = {
     eggCode: 'Boarding-Code 2/3',
     boardingHint: 'Trage ihn auf deinem Boarding Pass ein: tippe "boarding"',
     eggCodeFact: 'Übrigens: {code} ist meine liebste Beschäftigung. ✈️',
+    towerSilent: 'Der Tower antwortet gerade nicht. Tippe noch einmal "egg".',
   },
   en: {
     welcome: 'Welcome aboard! Type "help" to see the available commands.',
@@ -64,6 +65,7 @@ const texts = {
     eggCode: 'Boarding code 2/3',
     eggCodeFact: 'By the way: {code} is my favourite pastime. ✈️',
     boardingHint: 'Enter it on your boarding pass: type "boarding"',
+    towerSilent: 'The tower is not responding. Type "egg" again.',
   },
   nl: {
     welcome: 'Welkom aan boord! Typ "help" voor een lijst met commando\'s.',
@@ -94,6 +96,7 @@ const texts = {
     eggCode: 'Boardingcode 2/3',
     eggCodeFact: 'Trouwens: {code} is mijn favoriete bezigheid. ✈️',
     boardingHint: 'Vul hem in op je boarding pass: typ "boarding"',
+    towerSilent: 'De toren antwoordt even niet. Typ nog een keer "egg".',
   },
 };
 
@@ -344,18 +347,26 @@ const config = {
         output.innerHTML = '';
       },
       sudo: () => print(config.text.sudo, 'error'),
-      egg: () => {
+      egg: async () => {
         const sayings: string[] = config.sayings;
         const saying = sayings[Math.floor(Math.random() * sayings.length)];
         print(config.text.eggFound, 'system');
         print(`"${saying}"`, 'success');
-        printImage(config.eggImage, 'Easter egg');
-        fetchEggCode('egg').then((code) => {
-          if (!code) return;
+
+        // Wait for the code first, so it appears above the image
+        const code = await fetchEggCode('egg');
+        if (code) {
           print(`${config.text.eggCode}: ${code}`, 'system');
-          print(config.text.eggCodeFact.replace('{code}', code), 'success');
+          if (config.text.eggCodeFact) {
+            print(config.text.eggCodeFact.replace('{code}', code), 'success');
+          }
           print(config.text.boardingHint, 'system');
-        });
+        } else {
+          // The server did not answer: say so, instead of showing nothing
+          print(config.text.towerSilent, 'error');
+        }
+
+        printImage(config.eggImage, 'Easter egg');
       },
       loop: () => {
         const aircraft = document.querySelector<HTMLButtonElement>('.aircraft-button');
