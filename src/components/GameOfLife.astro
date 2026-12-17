@@ -1,0 +1,433 @@
+---
+// Conway's Game of Life: live demo, translated from my Java version to JavaScript
+import { getLangFromUrl, useTranslations } from '../i18n/ui';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+
+// Texts the script needs while running (the script cannot call t() itself)
+const scriptTexts = {
+  start: t('gol.start'),
+  pause: t('gol.pause'),
+};
+---
+
+<section class="gol" data-texts={JSON.stringify(scriptTexts)}>
+  <!-- Generation and population, above the board -->
+  <div class="gol-readout" aria-live="polite">
+    <span>{t('gol.generation')} <strong id="gol-generation">0</strong></span>
+    <span>{t('gol.population')} <strong id="gol-population">0</strong></span>
+  </div>
+
+  <canvas
+    id="gol-board"
+    class="gol-board"
+    width="600"
+    height="400"
+    aria-label={t('gol.boardLabel')}
+  ></canvas>
+
+  <p class="gol-hint">{t('gol.hint')}</p>
+
+  <!-- Controls -->
+  <div class="gol-controls">
+    <button type="button" class="gol-button primary" id="gol-toggle">{t('gol.start')}</button>
+    <button type="button" class="gol-button" id="gol-step">{t('gol.step')}</button>
+    <button type="button" class="gol-button" id="gol-random">{t('gol.random')}</button>
+    <button type="button" class="gol-button" id="gol-clear">{t('gol.clear')}</button>
+  </div>
+
+  <div class="gol-settings">
+    <label>
+      {t('gol.pattern')}
+      <select id="gol-pattern">
+        <option value="">–</option>
+        <option value="glider">Glider</option>
+        <option value="pulsar">Pulsar</option>
+        <option value="rpentomino">R-pentomino</option>
+        <option value="gun">Gosper glider gun</option>
+      </select>
+    </label>
+
+    <label>
+      {t('gol.speed')}
+      <input type="range" id="gol-speed" min="1" max="30" value="10" />
+    </label>
+  </div>
+</section>
+
+<style>
+  .gol {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 2rem 0;
+    font-family: var(--font-mono);
+  }
+
+  .gol-readout {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 600px;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--color-muted);
+  }
+
+  .gol-readout strong {
+    margin-left: 0.5rem;
+    color: var(--color-caution);
+  }
+
+  .gol-board {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    border: 1px solid rgba(34, 211, 238, 0.3);
+    border-radius: 6px;
+    cursor: crosshair;
+    touch-action: none; /* drawing on a phone should not scroll the page */
+  }
+
+  .gol-hint {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--color-muted);
+  }
+
+  .gol-controls,
+  .gol-settings {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem 1.25rem;
+  }
+
+  .gol-controls {
+    gap: 0.5rem;
+  }
+
+  .gol-button {
+    padding: 0.5rem 1rem;
+    background: transparent;
+    border: 1px solid var(--color-armed);
+    border-radius: 6px;
+    font: inherit;
+    font-size: 0.9rem;
+    color: var(--color-armed);
+    cursor: pointer;
+  }
+
+  .gol-button:hover,
+  .gol-button:focus-visible {
+    background-color: var(--color-armed);
+    color: var(--color-bg);
+  }
+
+  /* The start button is green while the simulation runs */
+  .gol-button.primary[aria-pressed='true'] {
+    border-color: var(--color-active);
+    color: var(--color-active);
+  }
+
+  .gol-button.primary[aria-pressed='true']:hover {
+    background-color: var(--color-active);
+    color: var(--color-bg);
+  }
+
+  .gol-settings label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--color-muted);
+  }
+
+  .gol-settings select {
+    padding: 0.3rem 0.5rem;
+    background-color: var(--color-bg);
+    border: 1px solid var(--color-armed);
+    border-radius: 4px;
+    font: inherit;
+    color: var(--color-text);
+  }
+
+  .gol-settings input[type='range'] {
+    accent-color: var(--color-armed);
+  }
+</style>
+
+<script>
+  // --- Settings ---
+  const COLS = 60; // cells per row
+  const ROWS = 40; // cells per column
+  const CELL = 10; // size of one cell in pixels (60 x 10 = 600 = canvas width)
+  const RANDOM_DENSITY = 0.25; // share of living cells after "Random"
+
+  // Patterns as text: "O" is a living cell, "." is empty
+  const PATTERNS: Record<string, string[]> = {
+    glider: ['.O.', '..O', 'OOO'],
+    rpentomino: ['.OO', 'OO.', '.O.'],
+    pulsar: [
+      '..OOO...OOO..',
+      '.............',
+      'O....O.O....O',
+      'O....O.O....O',
+      'O....O.O....O',
+      '..OOO...OOO..',
+      '.............',
+      '..OOO...OOO..',
+      'O....O.O....O',
+      'O....O.O....O',
+      'O....O.O....O',
+      '.............',
+      '..OOO...OOO..',
+    ],
+    gun: [
+      '........................O...........',
+      '......................O.O...........',
+      '............OO......OO............OO',
+      '...........O...O....OO............OO',
+      'OO........O.....O...OO..............',
+      'OO........O...O.OO....O.O...........',
+      '..........O.....O.......O...........',
+      '...........O...O....................',
+      '............OO......................',
+    ],
+  };
+
+  const section = document.querySelector<HTMLElement>('.gol');
+  const canvas = document.querySelector<HTMLCanvasElement>('#gol-board');
+  const context = canvas?.getContext('2d');
+
+  if (section && canvas && context) {
+    const ctx = context;
+    const texts = JSON.parse(section.dataset.texts ?? '{}');
+
+    // Site colours from the CSS variables, so the demo matches the design
+    const styles = getComputedStyle(document.documentElement);
+    const cssColor = (name: string) => styles.getPropertyValue(name).trim();
+    const colors = {
+      background: cssColor('--color-bg'),
+      grid: cssColor('--color-grid'),
+      alive: cssColor('--color-active'),
+      trail: cssColor('--color-armed'),
+    };
+
+    // --- State ---
+    // One byte per cell: 1 = alive, 0 = dead. Two grids: the current one and the next one.
+    let cells = new Uint8Array(COLS * ROWS);
+    let next = new Uint8Array(COLS * ROWS);
+    let trail = new Uint8Array(COLS * ROWS); // cells that just died, drawn as a faint trace
+    let generation = 0;
+    let isRunning = false;
+    let timerId: number | undefined;
+
+    const generationText = document.querySelector('#gol-generation');
+    const populationText = document.querySelector('#gol-population');
+    const toggleButton = document.querySelector<HTMLButtonElement>('#gol-toggle');
+    const speedInput = document.querySelector<HTMLInputElement>('#gol-speed');
+    const patternSelect = document.querySelector<HTMLSelectElement>('#gol-pattern');
+
+    // Position (column, row) -> index in the array
+    const index = (col: number, row: number) => row * COLS + col;
+
+    // --- The rules of the game ---
+    // Count the living neighbours; the edges wrap around, so the board is endless
+    function countNeighbours(col: number, row: number): number {
+      let count = 0;
+      for (let dRow = -1; dRow <= 1; dRow++) {
+        for (let dCol = -1; dCol <= 1; dCol++) {
+          if (dRow === 0 && dCol === 0) continue; // skip the cell itself
+          const c = (col + dCol + COLS) % COLS;
+          const r = (row + dRow + ROWS) % ROWS;
+          count += cells[index(c, r)];
+        }
+      }
+      return count;
+    }
+
+    // One generation: apply the rules to every cell at the same time
+    function step() {
+      for (let row = 0; row < ROWS; row++) {
+        for (let col = 0; col < COLS; col++) {
+          const i = index(col, row);
+          const neighbours = countNeighbours(col, row);
+          const alive = cells[i] === 1;
+
+          // A living cell survives with 2 or 3 neighbours; an empty cell comes alive with exactly 3
+          next[i] = (alive && (neighbours === 2 || neighbours === 3)) || (!alive && neighbours === 3) ? 1 : 0;
+
+          // Remember cells that just died, for the trace
+          trail[i] = alive && next[i] === 0 ? 1 : 0;
+        }
+      }
+
+      // Swap the grids instead of copying: the new one becomes the current one
+      [cells, next] = [next, cells];
+      generation++;
+      draw();
+    }
+
+    // --- Drawing ---
+    function draw() {
+      ctx.fillStyle = colors.background;
+      ctx.fillRect(0, 0, canvas!.width, canvas!.height);
+
+      // Grid lines
+      ctx.strokeStyle = colors.grid;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let col = 0; col <= COLS; col++) {
+        ctx.moveTo(col * CELL + 0.5, 0);
+        ctx.lineTo(col * CELL + 0.5, ROWS * CELL);
+      }
+      for (let row = 0; row <= ROWS; row++) {
+        ctx.moveTo(0, row * CELL + 0.5);
+        ctx.lineTo(COLS * CELL, row * CELL + 0.5);
+      }
+      ctx.stroke();
+
+      // Faint trace of cells that just died
+      ctx.fillStyle = colors.trail;
+      ctx.globalAlpha = 0.25;
+      for (let i = 0; i < cells.length; i++) {
+        if (trail[i]) {
+          ctx.fillRect((i % COLS) * CELL + 2, Math.floor(i / COLS) * CELL + 2, CELL - 3, CELL - 3);
+        }
+      }
+      ctx.globalAlpha = 1;
+
+      // Living cells
+      ctx.fillStyle = colors.alive;
+      let population = 0;
+      for (let i = 0; i < cells.length; i++) {
+        if (cells[i]) {
+          population++;
+          ctx.fillRect((i % COLS) * CELL + 1, Math.floor(i / COLS) * CELL + 1, CELL - 1, CELL - 1);
+        }
+      }
+
+      if (generationText) generationText.textContent = String(generation);
+      if (populationText) populationText.textContent = String(population);
+    }
+
+    // --- Running and pausing ---
+    function delay() {
+      // Speed 1 = one generation per second, speed 30 = thirty per second
+      return 1000 / Number(speedInput?.value ?? 10);
+    }
+
+    function setRunning(running: boolean) {
+      isRunning = running;
+      clearInterval(timerId);
+      if (running) timerId = window.setInterval(step, delay());
+
+      if (toggleButton) {
+        toggleButton.textContent = running ? texts.pause : texts.start;
+        toggleButton.setAttribute('aria-pressed', String(running));
+      }
+    }
+
+    // Start from an empty board, or from a pattern
+    function clearBoard() {
+      cells.fill(0);
+      trail.fill(0);
+      generation = 0;
+    }
+
+    function placePattern(name: string) {
+      const pattern = PATTERNS[name];
+      if (!pattern) return;
+
+      clearBoard();
+      // Place the pattern in the middle of the board
+      const top = Math.floor((ROWS - pattern.length) / 2);
+      const left = Math.floor((COLS - pattern[0].length) / 2);
+      pattern.forEach((line, row) => {
+        [...line].forEach((char, col) => {
+          if (char === 'O') cells[index(left + col, top + row)] = 1;
+        });
+      });
+      draw();
+    }
+
+    // --- Drawing cells with the mouse or a finger ---
+    let isDrawing = false;
+    let drawValue = 1; // 1 = draw living cells, 0 = erase
+
+    // Pointer position -> cell, also when the canvas is shown smaller than 600 pixels
+    function cellFromPointer(event: PointerEvent) {
+      const rect = canvas!.getBoundingClientRect();
+      const col = Math.floor(((event.clientX - rect.left) / rect.width) * COLS);
+      const row = Math.floor(((event.clientY - rect.top) / rect.height) * ROWS);
+      if (col < 0 || col >= COLS || row < 0 || row >= ROWS) return null;
+      return index(col, row);
+    }
+
+    canvas.addEventListener('pointerdown', (event) => {
+      const i = cellFromPointer(event);
+      if (i === null) return;
+      isDrawing = true;
+      // Clicking a living cell erases, clicking an empty cell draws
+      drawValue = cells[i] ? 0 : 1;
+      cells[i] = drawValue;
+      canvas.setPointerCapture(event.pointerId);
+      draw();
+    });
+
+    canvas.addEventListener('pointermove', (event) => {
+      if (!isDrawing) return;
+      const i = cellFromPointer(event);
+      if (i === null || cells[i] === drawValue) return;
+      cells[i] = drawValue;
+      draw();
+    });
+
+    ['pointerup', 'pointercancel'].forEach((name) => {
+      canvas.addEventListener(name, () => {
+        isDrawing = false;
+      });
+    });
+
+    // --- Buttons ---
+    toggleButton?.addEventListener('click', () => setRunning(!isRunning));
+
+    document.querySelector('#gol-step')?.addEventListener('click', () => {
+      setRunning(false);
+      step();
+    });
+
+    document.querySelector('#gol-random')?.addEventListener('click', () => {
+      clearBoard();
+      for (let i = 0; i < cells.length; i++) {
+        cells[i] = Math.random() < RANDOM_DENSITY ? 1 : 0;
+      }
+      if (patternSelect) patternSelect.value = '';
+      draw();
+    });
+
+    document.querySelector('#gol-clear')?.addEventListener('click', () => {
+      setRunning(false);
+      clearBoard();
+      if (patternSelect) patternSelect.value = '';
+      draw();
+    });
+
+    patternSelect?.addEventListener('change', () => placePattern(patternSelect.value));
+
+    // A new speed takes effect straight away while running
+    speedInput?.addEventListener('input', () => {
+      if (isRunning) setRunning(true);
+    });
+
+    // Start screen: a glider gun, ready to go
+    if (patternSelect) patternSelect.value = 'gun';
+    placePattern('gun');
+    setRunning(false);
+  }
+</script>

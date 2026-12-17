@@ -1,6 +1,7 @@
 ---
 import { getLangFromUrl, useTranslations, localizePath } from '../i18n/ui';
 import Snake from './Snake.astro';
+import GameOfLife from './GameOfLife.astro';
 
 const { project } = Astro.props;
 
@@ -47,6 +48,9 @@ const Content = contentFile?.Content;
 
   <!-- Live demo, only on the Snake project page -->
   {project.slug === 'snake' ? <Snake /> : null}
+
+  <!-- Live demo, only on the Game of Life project page -->
+  {project.slug === 'game-of-life' ? <GameOfLife /> : null}
 
   {Content && (
     <div class="project-content">
