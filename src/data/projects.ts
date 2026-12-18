@@ -1,5 +1,23 @@
 // Projects shown in the logbook, newest first
 export const projects = [
+      {
+    slug: 'weihnachtsgruss',
+    date: '2026-12',
+    flight: 'XMS-01',
+    aircraft: 'Astro · TypeScript · PHP',
+    route: 'Gratitude → Code',
+    github: '',
+    title: {
+      de: 'Ein Weihnachtsgruß',
+      en: 'A Christmas greeting',
+      nl: 'Een kerstgroet',
+    },
+    summary: {
+      de: 'Drei versteckte Easter Eggs, eine Bordkarte und ein persönlicher Gruß für jede Ausbilderin und jeden Ausbilder.',
+      en: 'Three hidden easter eggs, a boarding pass and a personal greeting for each of my instructors.',
+      nl: 'Drie verstopte easter eggs, een boarding pass en een persoonlijke groet voor elke docent.',
+    },
+  },
     {
     slug: 'snake',
     date: '2026-12',

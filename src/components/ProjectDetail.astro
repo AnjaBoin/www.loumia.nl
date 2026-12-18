@@ -164,12 +164,36 @@ const Content = contentFile?.Content;
     color: var(--color-caution);
   }
 
+  /* Sub-headings in the project texts: smaller and magenta */
+  .project-content :global(h3) {
+    margin: 1.75rem 0 0.5rem;
+    font-size: 1.05rem;
+    color: var(--color-magenta);
+  }
+
   .project-content :global(p),
   .project-content :global(li) {
     max-width: 75ch;
   }
 
-  .project-content :global(img),
+  .project-content :global(img) {
+    display: block;
+    width: 100%;
+    max-width: 300px; /* was 100%: screenshots are now smaller */
+    height: auto;
+    margin: 2rem auto 0.5rem; /* auto left and right: centred */
+    border: 1px solid rgba(34, 211, 238, 0.2);
+    border-radius: 6px;
+  }
+
+  /* Caption line directly below a screenshot */
+  .project-content :global(img + em) {
+    display: block;
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--color-muted);
+  }
+
   .project-content :global(video) {
     display: block;
     max-width: 100%;
