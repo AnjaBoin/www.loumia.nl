@@ -1,4 +1,4 @@
-> **Worum geht es?** Ein Weihnachtsgruß für meine Ausbilderinnen und Ausbilder am BFW: drei versteckte Easter Eggs, ein Boardingpass und für jede und jeden ein persönlicher Gruß.
+> **Worum geht es?** Ein Weihnachtsgruß für meine Mitschüler, Ausbilderinnen und Ausbilder am BFW: drei versteckte Easter Eggs, ein Boardingpass und für jede und jeden ein persönlicher Gruß.
 >
 > **Das Ziel:** Wertschätzung aktiv zeigen und das mit meinem neuen Beruf, der IT, verbinden.
  
@@ -26,7 +26,7 @@ Als ich sah, dass sich auch ein Name eingeben ließ, war die nächste Idee schne
  
 ### Eine winterliche Weihnachtswelt
  
-Es ist schließlich Weihnachten! Ich wollte den Ausbilderinnen und Ausbildern des BFW auf eine besondere Weise Danke sagen. Deshalb entstand eine winterliche Kulisse, passend zum Stil meiner Website: eine verschneite Landschaft, fallende Schneeflocken und ein kleines Flugzeug, das durch den nächtlichen Himmel fliegt.
+Es ist schließlich Weihnachten! Ich wollte den Ausbilderinnen und Ausbildern des BFW und auch meine liebe Mitschüler auf eine besondere Weise Danke sagen. Deshalb entstand eine winterliche Kulisse, passend zum Stil meiner Website: eine verschneite Landschaft, fallende Schneeflocken und ein kleines Flugzeug, das durch den nächtlichen Himmel fliegt.
  
 ### Eine geheime Atari-Version
  

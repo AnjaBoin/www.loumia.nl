@@ -1,4 +1,4 @@
-> **What is it?** A Christmas greeting for my instructors at the BFW: three hidden easter eggs, a boarding pass, and a personal greeting for each of them.
+> **What is it?** A Christmas greeting for my instructors and the classmates at the BFW: three hidden easter eggs, a boarding pass, and a personal greeting for each of them.
 >
 > **The goal:** to show appreciation actively, and to connect it with my new profession, IT.
  
@@ -26,7 +26,7 @@ When I saw that a name could be entered too, the next idea was born quickly: why
  
 ### A wintry Christmas world
  
-It is Christmas, after all! I wanted to thank the instructors of the BFW in a special way. So I created a wintry setting that matches the style of my website: a snowy landscape, falling snowflakes, and a small aircraft flying across the night sky.
+It is Christmas, after all! I wanted to thank the instructors of the BFW and my beloved classmates in a special way. So I created a wintry setting that matches the style of my website: a snowy landscape, falling snowflakes, and a small aircraft flying across the night sky.
  
 ### A secret Atari version
  

@@ -1,4 +1,4 @@
-> **Waar gaat het om?** Een kerstgroet voor mijn docenten op het BFW: drie verstopte easter eggs, een boarding pass, en voor ieder van hen een persoonlijke groet.
+> **Waar gaat het om?** Een kerstgroet voor mijn docenten op het BFW en mijn medestudenten: drie verstopte easter eggs, een boarding pass, en voor ieder van hen een persoonlijke groet.
 >
 > **Het doel:** waardering actief laten zien, en die verbinden met mijn nieuwe vak, de IT.
  
@@ -26,7 +26,7 @@ Toen ik zag dat je er ook een naam kon invullen, was het volgende idee snel gebo
  
 ### Een winterse kerstwereld
  
-Het is tenslotte kerst! Ik wilde de docenten van het BFW op een bijzondere manier bedanken. Daarom ontstond een winters decor, in de stijl van mijn website: een besneeuwd landschap, vallende sneeuwvlokken en een klein vliegtuigje dat door de nachtelijke hemel vliegt.
+Het is tenslotte kerst! Ik wilde de docenten en mijn lieve medestudenten van het BFW op een bijzondere manier bedanken. Daarom ontstond een winters decor, in de stijl van mijn website: een besneeuwd landschap, vallende sneeuwvlokken en een klein vliegtuigje dat door de nachtelijke hemel vliegt.
  
 ### Een geheime Atari-versie
  

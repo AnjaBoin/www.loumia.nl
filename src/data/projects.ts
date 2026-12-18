@@ -13,9 +13,9 @@ export const projects = [
       nl: 'Een kerstgroet',
     },
     summary: {
-      de: 'Drei versteckte Easter Eggs, eine Bordkarte und ein persönlicher Gruß für jede Ausbilderin und jeden Ausbilder.',
-      en: 'Three hidden easter eggs, a boarding pass and a personal greeting for each of my instructors.',
-      nl: 'Drie verstopte easter eggs, een boarding pass en een persoonlijke groet voor elke docent.',
+      de: 'Drei versteckte Easter Eggs, eine Bordkarte und ein persönlicher Gruß für jede Ausbilderin, jeden Ausbilder und jeder Mitschüler.',
+      en: 'Three hidden easter eggs, a boarding pass and a personal greeting for each of my instructors and classmates.',
+      nl: 'Drie verstopte easter eggs, een boarding pass en een persoonlijke groet voor elke docent en medestudent.',
     },
   },
     {
