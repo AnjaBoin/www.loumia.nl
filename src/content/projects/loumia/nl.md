@@ -55,7 +55,7 @@ Het vliegtuig bestaat uit drie lagen die elk één beweging doen: de buitenste v
 ```html
 <span class="flight">
   <span class="pitch">
-    <img class="loop" src="/images/aircraft.png" alt="" />
+    <img class="loop" src="/images/aircraft.webp" alt="" />
   </span>
 </span>
 ```

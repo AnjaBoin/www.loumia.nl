@@ -55,7 +55,7 @@ The aircraft consists of three layers, each doing one movement: the outer layer 
 ```html
 <span class="flight">
   <span class="pitch">
-    <img class="loop" src="/images/aircraft.png" alt="" />
+    <img class="loop" src="/images/aircraft.webp" alt="" />
   </span>
 </span>
 ```
