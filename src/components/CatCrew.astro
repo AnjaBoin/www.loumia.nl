@@ -1,0 +1,206 @@
+---
+// Lou and Mia: the two cats behind the name loumia
+// The cat texts live in src/data/loumia/<lang>/<cat>.md
+import type { MarkdownInstance } from 'astro';
+import { getLangFromUrl, useTranslations, localizePath } from '../i18n/ui';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+
+// Frontmatter fields of each cat file
+interface CatFrontmatter {
+  order: number;
+  code: string;
+  name: string;
+  nickname?: string;
+  photo: string;
+  alt: string;
+  role: string;
+  extraPhoto?: string;
+  extraAlt?: string;
+  extraCaption?: string;
+}
+
+// Load all cat files, then keep only the current language
+const allCats = import.meta.glob<MarkdownInstance<CatFrontmatter>>('../data/loumia/*/*.md', {
+  eager: true,
+});
+
+const cats = Object.entries(allCats)
+  .filter(([path]) => path.includes(`/loumia/${lang}/`))
+  .map(([, cat]) => cat)
+  .sort((a, b) => a.frontmatter.order - b.frontmatter.order);
+---
+
+<section class="loumia">
+  <header class="intro">
+    <p class="kicker">CREW LIST · LOU + MIA = LOUMIA</p>
+    <h1>{t('loumia.title')}</h1>
+    <p>{t('loumia.intro')}</p>
+  </header>
+
+  <figure class="together">
+    <img src="/images/loumia/lou-mia.webp" alt={t('loumia.togetherAlt')} loading="lazy" />
+  </figure>
+
+  <div class="crew">
+    {
+      cats.map((cat) => {
+        const { Content, frontmatter } = cat;
+        return (
+          <article class="crew-card">
+            <div class="card-header">
+              <span>CREW ID</span>
+              <span class="crew-code">{frontmatter.code}</span>
+            </div>
+            <img class="crew-photo" src={frontmatter.photo} alt={frontmatter.alt} loading="lazy" />
+            <div class="card-body">
+              <h2>
+                {frontmatter.name}
+                {frontmatter.nickname && <span class="nickname">„{frontmatter.nickname}"</span>}
+              </h2>
+              <p class="role">{frontmatter.role}</p>
+              <div class="cat-text">
+                <Content />
+              </div>
+              {frontmatter.extraPhoto && (
+                <figure class="extra">
+                  <img src={frontmatter.extraPhoto} alt={frontmatter.extraAlt ?? ''} loading="lazy" />
+                  {frontmatter.extraCaption && <figcaption>{frontmatter.extraCaption}</figcaption>}
+                </figure>
+              )}
+            </div>
+          </article>
+        );
+      })
+    }
+  </div>
+
+  <p class="back"><a href={localizePath(lang, '/')}>{t('loumia.back')}</a></p>
+</section>
+
+<style>
+  .loumia {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 3rem 1.5rem;
+  }
+
+  .intro {
+    max-width: 640px;
+    margin: 0 auto 2rem;
+    text-align: center;
+  }
+
+  /* Small label above the heading, like a display caption */
+  .kicker {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    color: var(--color-armed);
+  }
+
+  .together img {
+    display: block;
+    width: 100%;
+    max-height: 420px;
+    object-fit: cover;
+    border: 1px solid rgba(34, 211, 238, 0.3);
+    border-radius: 6px;
+  }
+
+  /* Two crew cards next to each other, below each other on small screens */
+  .crew {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2rem;
+    margin-top: 2.5rem;
+  }
+
+  .crew-card {
+    overflow: hidden;
+    border: 1px solid rgba(34, 211, 238, 0.3);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.5rem 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    color: var(--color-muted);
+    border-bottom: 1px solid rgba(34, 211, 238, 0.3);
+  }
+
+  .crew-code {
+    color: var(--color-caution);
+  }
+
+  .crew-photo {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+  }
+
+  .card-body {
+    padding: 1.25rem 1.25rem 1.5rem;
+  }
+
+  .card-body h2 {
+    margin: 0 0 0.25rem;
+  }
+
+  /* Nickname next to the name, e.g. Mia „Poekie" */
+  .nickname {
+    margin-left: 0.5rem;
+    font-size: 0.9rem;
+    font-weight: normal;
+    font-style: italic;
+    color: var(--color-magenta);
+  }
+
+  .role {
+    margin-top: 0;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--color-armed);
+  }
+
+  /* Markdown output is not scoped, so :global() is needed here */
+  .cat-text :global(p) {
+    margin: 0 0 0.9rem;
+    line-height: 1.6;
+  }
+
+    /* Optional extra photo at the bottom of a crew card */
+  .extra {
+    margin: 1.25rem 0 0;
+  }
+
+  .extra img {
+    display: block;
+    margin: 0 auto;
+    width: 75%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border: 1px solid rgba(34, 211, 238, 0.3);
+    border-radius: 4px;
+  }
+
+  .extra figcaption {
+    margin-top: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-align: center;
+    letter-spacing: 0.05em;
+    color: var(--color-muted);
+  }
+
+  .back {
+    margin-top: 3rem;
+  }
+</style>

@@ -71,6 +71,10 @@ export const ui = {
     'gol.population': 'Zellen',
     'gol.hint': 'Klicke oder ziehe auf dem Feld, um Zellen zu zeichnen oder zu löschen.',
     'gol.boardLabel': 'Spielfeld von Game of Life. Klicke, um Zellen zu zeichnen.',
+    'loumia.title': 'Die Crew hinter loumia',
+    'loumia.intro': 'Woher kommt eigentlich der Name dieser Website? Ganz einfach: aus Lou und Mia, den beiden Katzen, die bei uns wohnen. Darf ich vorstellen?',
+    'loumia.togetherAlt': 'Die Katzen Lou und Mia zusammen auf einem Gartenstuhl',
+    'loumia.back': '← Zurück zur Startseite',
   },
   en: {
     'nav.preflight': 'About me',
@@ -134,6 +138,10 @@ export const ui = {
     'gol.population': 'Cells',
     'gol.hint': 'Click or drag on the board to draw or erase cells.',
     'gol.boardLabel': 'Game of Life board. Click to draw cells.',
+    'loumia.title': 'The crew behind loumia',
+    'loumia.intro': 'Where does the name of this website come from? Simple: from Lou and Mia, the two cats who live with us. Allow me to introduce them.',
+    'loumia.togetherAlt': 'The cats Lou and Mia together on a garden chair',
+    'loumia.back': '← Back to the homepage',
   },
   nl: {
     'nav.preflight': 'Over mij',
@@ -197,6 +205,10 @@ export const ui = {
     'gol.population': 'Cellen',
     'gol.hint': 'Klik of sleep op het veld om cellen te tekenen of te wissen.',
     'gol.boardLabel': 'Speelveld van Game of Life. Klik om cellen te tekenen.',
+    'loumia.title': 'De crew achter loumia',
+    'loumia.togetherAlt': 'De zussen Lou en Mia samen op een tuinstoel',
+    'loumia.intro': 'Waar komt de naam van deze website eigenlijk vandaan? Heel eenvoudig: van Lou en Mia, de twee katten die bij ons wonen. Mag ik ze even voorstellen?',
+    'loumia.back': '← Terug naar de homepage',
   },
 } as const;
 

@@ -11,6 +11,7 @@ const texts = {
     helpList: [
       'help       Diese Liste anzeigen',
       'whoami     Wer sitzt hier im Cockpit?',
+      'loumia     Warum heisst die Website so?',
       'preflight  Über mich',
       'logbook    Meine Projekte',
       'checklist  Meine Fähigkeiten',
@@ -32,6 +33,7 @@ const texts = {
     eggFound: 'Easter Egg gefunden! 🥚 Eine alte Fliegerweisheit:',
     atari: 'Lade vom Kassettenrekorder… ⏳',
     eggCode: 'Boarding-Code 2/3',
+    loumia: 'Miauuuuuuw',
     boardingHint: 'Trage ihn auf deinem Boarding Pass ein: tippe "boarding"',
     eggCodeFact: 'Übrigens: {code} ist meine liebste Beschäftigung. ✈️',
     towerSilent: 'Der Tower antwortet gerade nicht. Tippe noch einmal "egg".',
@@ -42,6 +44,7 @@ const texts = {
     helpList: [
       'help       Show this list',
       'whoami     Who is in the cockpit?',
+      'loumia     Why is this Website called loumia?',
       'preflight  About me',
       'logbook    My projects',
       'checklist  My skills',
@@ -63,6 +66,7 @@ const texts = {
     eggFound: 'Easter egg found! 🥚 An old pilot\'s wisdom:',
     atari: 'Loading from cassette… ⏳',
     eggCode: 'Boarding code 2/3',
+    loumia: 'Miauuuuuuw',
     eggCodeFact: 'By the way: {code} is my favourite pastime. ✈️',
     boardingHint: 'Enter it on your boarding pass: type "boarding"',
     towerSilent: 'The tower is not responding. Type "egg" again.',
@@ -73,6 +77,7 @@ const texts = {
     helpList: [
       'help       Deze lijst tonen',
       'whoami     Wie zit er in de cockpit?',
+      'loumia     Loumia? Wat betekent dat eigenlijk?',
       'preflight  Over mij',
       'logbook    Mijn projecten',
       'checklist  Mijn vaardigheden',
@@ -94,6 +99,7 @@ const texts = {
     eggFound: 'Easter egg gevonden! 🥚 Een oude vliegerswijsheid:',
     atari: 'Laden van de cassetterecorder… ⏳',
     eggCode: 'Boardingcode 2/3',
+    loumia: 'Miauuuuuuw',
     eggCodeFact: 'Trouwens: {code} is mijn favoriete bezigheid. ✈️',
     boardingHint: 'Vul hem in op je boarding pass: typ "boarding"',
     towerSilent: 'De toren antwoordt even niet. Typ nog een keer "egg".',
@@ -112,6 +118,7 @@ const config = {
     snake: localizePath(lang, '/logbook/snake'),
     atari: localizePath(lang, '/atari'),
     boarding: localizePath(lang, '/boarding'),
+    loumia: localizePath(lang, '/loumia'),
   },
   // Pilot sayings, in English: the language of aviation
   sayings: [
@@ -333,6 +340,7 @@ const config = {
       atc: () => goTo(config.paths.atc, 'ATC'),
       ils: () => goTo(config.paths.ils, 'ILS approach'),
       boarding: () => goTo(config.paths.boarding, 'Boarding'),
+      loumia: () => goTo(config.paths.loumia, 'Lou & Mia'),
       takeoff: () => {
         const aircraft = document.querySelector<HTMLButtonElement>('.aircraft-button');
         if (aircraft) {
@@ -395,6 +403,12 @@ const config = {
     commands.start = commands.takeoff;
     commands.fly = commands.takeoff;
     commands.ei = commands.egg;
+    commands.lou = commands.loumia;
+    commands.mia = commands.loumia;
+    commands.cats = commands.loumia;
+    commands.katzen = commands.loumia;
+    commands.katten = commands.loumia;
+    commands.crew = commands.loumia;
 
     print(config.text.welcome, 'system');
 

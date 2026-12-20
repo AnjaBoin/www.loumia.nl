@@ -6,7 +6,7 @@ export const projects = [
     flight: 'XMS-01',
     aircraft: 'Astro · TypeScript · PHP',
     route: 'Gratitude → Code',
-    github: '',
+    github: 'https://github.com/AnjaBoin/www.loumia.nl/tree/main/src/content/projects/weihnachtsgruss',
     title: {
       de: 'Ein Weihnachtsgruß',
       en: 'A Christmas greeting',
