@@ -54,6 +54,17 @@ const scriptTexts = {
     <button class="ils-button" type="button" data-level="professional">{t("ils.professional")}</button>
   </div>
 
+  <!-- Sound switch: engine, warnings, marker beacons and callouts -->
+  <button
+    class="ils-sound"
+    type="button"
+    aria-pressed="true"
+    data-label-on={t("aircraft.soundOn")}
+    data-label-off={t("aircraft.soundOff")}
+  >
+    🔊 {t("aircraft.soundOn")}
+  </button>
+
   <!-- On-screen controls for phones and tablets -->
   <div class="ils-controls" aria-label={t("ils.controls")}>
     <button type="button" data-dir="up" aria-label={t("ils.flyUp")}>▲</button>
@@ -64,6 +75,21 @@ const scriptTexts = {
 </div>
 
 <script>
+  import {
+    isSoundOn,
+    setSoundOn,
+    unlockAudio,
+    startEngine,
+    setThrottle,
+    stopEngine,
+    updateDeviation,
+    playMarker,
+    say,
+    playTouchdown as playTouchdownSound,
+    playGoAroundSound,
+    stopAllSounds,
+  } from "../../scripts/ilsAudio";
+
   // --- Settings ---
   const DOT_SIZE = 20;          // SVG units per dot
   const FULL_SCALE = 2.5;       // deviation (in dots) that forces a go-around
@@ -87,6 +113,22 @@ const scriptTexts = {
   const GO_AROUND_CLIMB = 150;   // feet per second the altimeter climbs during a go-around
   const TOUCHDOWN_RATE = 120;    // feet per second the altimeter drops after "Landed!"
   const TOUCHDOWN_EXTRA_SCALE = 1.6; // runway grows this much more until touchdown, so the markings pass below
+  const FLARE_ALTITUDE = 60;     // below this height the descent slows down (the flare)
+  const FLARE_RATE = 12;         // feet per second in the flare: time for the callouts
+
+  // Sound: where the marker beacons are passed (progress of the approach, 0 to 1)
+  const OUTER_MARKER_PROGRESS = 0.2;
+  const MIDDLE_MARKER_PROGRESS = 0.8;
+
+  // Radio altimeter callouts during the touchdown (feet, spoken text)
+  const CALLOUTS: [number, string][] = [
+    [100, "one hundred"],
+    [50, "fifty"],
+    [40, "forty"],
+    [30, "thirty"],
+    [20, "twenty"],
+    [10, "retard"],
+  ];
 
   // Go-around: how fast the world drops out of view, and when it is gone
   const GO_AROUND_ACCELERATION = 70; // bigger = faster pitch-up
@@ -137,6 +179,13 @@ const scriptTexts = {
   let isGoingAround = false;  // true while the go-around animation plays
   let goAroundOffset = 0;     // how far the world has dropped (SVG units)
   let touchdownScale = 0;     // extra runway size during the touchdown
+
+  let outerMarkerPassed = false;
+  let middleMarkerPassed = false;
+  let minimumsCalled = false;
+
+  // "Minimums" is spoken just before the end of the approach, so it sounds right at the minimums
+  const MINIMUMS_CALL_TIME = 0.8; // seconds before the end
 
   // Which control is pressed right now
   const keys: Record<Direction, boolean> = { up: false, down: false, left: false, right: false };
@@ -324,6 +373,26 @@ const scriptTexts = {
     if (locOnProfile && gsOnProfile) {
       timeOnProfile += dt;
     }
+
+    // 7. Sound: engine follows the pitch input, warning beeps follow the biggest deviation
+    setThrottle(inputGs);
+    updateDeviation(Math.max(Math.abs(locDeviation), Math.abs(gsDeviation)), dt);
+
+    // 8. Marker beacons, each once per approach
+    if (!outerMarkerPassed && progress >= OUTER_MARKER_PROGRESS) {
+      outerMarkerPassed = true;
+      playMarker("outer");
+    }
+    if (!middleMarkerPassed && progress >= MIDDLE_MARKER_PROGRESS) {
+      middleMarkerPassed = true;
+      playMarker("middle");
+    }
+
+    // 9. Callout at the decision altitude
+    if (!minimumsCalled && timeLeft <= MINIMUMS_CALL_TIME) {
+      minimumsCalled = true;
+      say("minimums", true);
+    }
   }
 
   function gameLoop(timestamp: number) {
@@ -362,11 +431,14 @@ const scriptTexts = {
       touchdownScale = TOUCHDOWN_EXTRA_SCALE;
       drawAltimeter();
       drawRunway();
+      playTouchdownSound();
+      stopEngine(2);
       isGoingAround = false;
       return;
     }
 
     let previous: number | null = null;
+    let nextCallout = 0; // index in CALLOUTS
 
     function step(timestamp: number) {
       if (!isGoingAround) return; // a new game has started
@@ -375,7 +447,15 @@ const scriptTexts = {
       const dt = Math.min((timestamp - previous) / 1000, 0.1);
       previous = timestamp;
 
-      altitude = Math.max(0, altitude - TOUCHDOWN_RATE * dt);
+      // Fast down to the flare, then slowly: like a real landing
+      const rate = altitude > FLARE_ALTITUDE ? TOUCHDOWN_RATE : FLARE_RATE;
+      altitude = Math.max(0, altitude - rate * dt);
+
+      // Callouts of the radio altimeter
+      while (nextCallout < CALLOUTS.length && altitude <= CALLOUTS[nextCallout][0]) {
+        say(CALLOUTS[nextCallout][1], true);
+        nextCallout++;
+      }
 
       // The lower we get, the further the runway markings pass below the nose
       const touchdownProgress = flareAltitude > 0 ? 1 - altitude / flareAltitude : 1;
@@ -387,6 +467,9 @@ const scriptTexts = {
       if (altitude > 0) {
         requestAnimationFrame(step);
       } else {
+        // Touchdown!
+        playTouchdownSound();
+        stopEngine(2);
         isGoingAround = false;
       }
     }
@@ -417,6 +500,13 @@ const scriptTexts = {
     touchdownScale = 0;
     altitude = START_ALTITUDE;
 
+    // Sound: fresh start with the engine running
+    outerMarkerPassed = false;
+    middleMarkerPassed = false;
+    minimumsCalled = false;
+    stopAllSounds();
+    startEngine();
+
     isRunning = true;
     setLevelButtonsDisabled(true);
     statusText.textContent = format(texts.inProgress, { level: currentLevelName });
@@ -435,14 +525,23 @@ const scriptTexts = {
 
     if (!reachedMinimums) {
       statusText.textContent = format(texts.goAroundDeflection, { seconds: Math.round(elapsed), level });
-      playGoAround();
+      goAroundWithSound();
     } else if (score >= LANDING_SCORE) {
       statusText.textContent = format(texts.landed, { score, level });
+      setThrottle(-1); // power back to idle for the landing
       playTouchdown();
     } else {
       statusText.textContent = format(texts.goAroundScore, { score, level });
-      playGoAround();
+      goAroundWithSound();
     }
+  }
+
+  // Go-around: call it out, swap the engine hum for the real CRJ900 at full power
+  function goAroundWithSound() {
+    stopEngine(0.5);
+    say("go around, flaps");
+    playGoAroundSound();
+    playGoAround();
   }
 
   // --- Events ---
@@ -496,11 +595,31 @@ const scriptTexts = {
   // Level buttons: scroll to the game first, then start with the chosen level
   levelButtons.forEach((button) => {
     button.addEventListener("click", () => {
+      unlockAudio(); // the browser only allows sound that starts with a click
       setLevelButtonsDisabled(true); // no double start while scrolling
       scrollToGame();
       setTimeout(() => startGame(button.dataset.level as Level), SCROLL_DELAY);
     });
   });
+
+  // Sound switch
+  const soundButton = document.querySelector<HTMLButtonElement>(".ils-sound");
+
+  function updateSoundButton(on: boolean) {
+    if (!soundButton) return;
+    const label = on ? soundButton.dataset.labelOn : soundButton.dataset.labelOff;
+    soundButton.textContent = `${on ? "🔊" : "🔇"} ${label ?? ""}`;
+    soundButton.setAttribute("aria-pressed", String(on));
+  }
+
+  if (soundButton) {
+    updateSoundButton(isSoundOn());
+    soundButton.addEventListener("click", () => {
+      const on = !isSoundOn();
+      setSoundOn(on);
+      updateSoundButton(on);
+    });
+  }
 
   // Draw the starting position once
   draw();
@@ -565,6 +684,24 @@ const scriptTexts = {
   .ils-button:disabled {
     opacity: 0.4;
     cursor: default;
+  }
+
+  /* Small sound switch below the level buttons */
+  .ils-sound {
+    margin-top: 0.75rem;
+    padding: 0.2rem 0.6rem;
+    border: 1px solid rgba(0, 212, 255, 0.4);
+    border-radius: 4px;
+    background: transparent;
+    color: #8b9bb0;
+    font: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+
+  .ils-sound:hover,
+  .ils-sound:focus-visible {
+    color: #00d4ff;
   }
 
   /* Arrow buttons in a cross shape */

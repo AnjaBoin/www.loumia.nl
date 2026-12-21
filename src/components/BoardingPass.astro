@@ -27,6 +27,9 @@ const texts = {
       "Schick mir gern eine Nachricht über ATC, ich freue mich darüber!",
     contactLink: "Zu ATC / Kontakt",
     error: "Der Tower antwortet gerade nicht. Versuche es später noch einmal.",
+    musicLabel: "Musik wählen",
+    musicTracks: ["Oldies-Style", "Anja-Style"],
+    musicStop: "Musik aus",
   },
   en: {
     title: "Boarding Pass",
@@ -48,6 +51,9 @@ const texts = {
       "Feel free to send me a message via ATC, I would love to hear from you!",
     contactLink: "To ATC / Contact",
     error: "The tower is not responding right now. Please try again later.",
+    musicLabel: "Choose music",
+    musicTracks: ["Oldies-Style", "Anja-Style"],
+    musicStop: "Music off",
   },
   nl: {
     title: "Boarding pass",
@@ -70,6 +76,9 @@ const texts = {
       "Stuur me gerust een berichtje via ATC, daar word ik blij van!",
     contactLink: "Naar ATC / contact",
     error: "De toren reageert even niet. Probeer het later nog eens.",
+    musicLabel: "Kies muziek",
+    musicTracks: ["Oldies-Style", "Anja-Style"],
+    musicStop: "Muziek uit",
   },
 };
 
@@ -151,6 +160,22 @@ const scriptConfig = JSON.stringify({
     <div class="greeting-card" hidden>
       <WinterScene />
       <p class="greeting"></p>
+      <!-- Music choice: one button per song, plus stop -->
+      <div class="music-choice" role="group" aria-label={t.musicLabel}>
+        {t.musicTracks.map((name, index) => (
+          <button
+            class="music-track"
+            type="button"
+            data-track={index}
+            aria-pressed="false"
+          >
+            ♪ {name}
+          </button>
+        ))}
+        <button class="music-stop" type="button">
+          ■ {t.musicStop}
+        </button>
+      </div>
     </div>
 
     <p>{t.successContact}</p>
@@ -349,7 +374,7 @@ const scriptConfig = JSON.stringify({
     );
   }
 
-    .success {
+  .success {
     max-width: 960px;
     width: 100%;
     padding: 1.5rem 2rem;
@@ -373,15 +398,25 @@ const scriptConfig = JSON.stringify({
     font-style: normal;
   }
 
-    /* Card with the winter scene behind the personal greeting */
+  /* Card with the winter scene behind the personal greeting */
   .greeting-card {
     position: relative; /* the winter scene is placed inside this card */
-    overflow: hidden;
+    clip-path: inset(
+      0 round 10px
+    ); /* clips the corners, but lets the card grow with a long greeting */
+    box-sizing: border-box; /* padding counts in the height: card = exactly the landscape */
+    aspect-ratio: 760 / 340; /* same proportions as the landscape; grows with a long greeting */
     max-width: 700px;
     margin: 1.25rem auto;
-    padding: 2rem 1.5rem 9rem; /* room at the bottom for the hills and trees */
+    padding: 1.5rem 1.5rem 2.5rem; /* small at the bottom: the buttons sit just above the runway lights */
     border: 1px solid rgba(34, 211, 238, 0.3);
     border-radius: 10px;
+
+    /* Greeting and music buttons together in the middle of the night sky */
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 1rem;
   }
 
   .greeting {
@@ -400,6 +435,41 @@ const scriptConfig = JSON.stringify({
 
   .success a {
     color: var(--color-armed);
+  }
+
+  /* Music buttons below the greeting, above the winter scene */
+  .music-choice {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .music-track,
+  .music-stop {
+    padding: 0.25rem 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--color-muted);
+    background-color: rgba(11, 18, 32, 0.75);
+    border: 1px solid rgba(34, 211, 238, 0.3);
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  .music-track:hover,
+  .music-track:focus-visible,
+  .music-stop:hover,
+  .music-stop:focus-visible {
+    color: var(--color-active);
+  }
+
+  /* The song that is playing now */
+  .music-track[aria-pressed="true"] {
+    color: var(--color-active);
+    border-color: var(--color-active);
   }
 
   /* Small screens: the stub moves below the ticket */
@@ -428,6 +498,12 @@ const scriptConfig = JSON.stringify({
 
 <script>
   import { checkBoardingPass, type EggName } from "../scripts/eggs";
+  import {
+    playMusicBox,
+    stopMusicBox,
+    getCurrentTrack,
+    onMusicChange,
+  } from "../scripts/musicBox";
 
   const EGGS: EggName[] = ["f12", "egg", "atari"];
 
@@ -437,6 +513,40 @@ const scriptConfig = JSON.stringify({
   const message = section?.querySelector<HTMLElement>(".message");
   const success = section?.querySelector<HTMLElement>(".success");
   const config = JSON.parse(section?.dataset.config ?? "{}");
+  const trackButtons =
+    section?.querySelectorAll<HTMLButtonElement>(".music-track") ?? [];
+  const stopButton = section?.querySelector<HTMLButtonElement>(".music-stop");
+  const greetingCardElement =
+    section?.querySelector<HTMLElement>(".greeting-card");
+
+  // Light up the button of the song that is playing
+  function updateMusicButtons() {
+    const current = getCurrentTrack();
+    // The winter scene listens to this: song 1 turns it into a New Year party
+    if (greetingCardElement) {
+      greetingCardElement.dataset.track = String(current);
+    }
+    trackButtons.forEach((trackButton) => {
+      const isCurrent = Number(trackButton.dataset.track) === current;
+      trackButton.setAttribute("aria-pressed", String(isCurrent));
+    });
+  }
+
+  onMusicChange(updateMusicButtons);
+
+  // Click a song to play it, click it again to stop
+  trackButtons.forEach((trackButton) => {
+    trackButton.addEventListener("click", () => {
+      const track = Number(trackButton.dataset.track);
+      if (getCurrentTrack() === track) {
+        stopMusicBox();
+      } else {
+        playMusicBox(track);
+      }
+    });
+  });
+
+  stopButton?.addEventListener("click", () => stopMusicBox());
 
   // Show the result of the check next to each code
   function showResult(egg: EggName, isCorrect: boolean) {
@@ -448,14 +558,14 @@ const scriptConfig = JSON.stringify({
     stamp.textContent = isCorrect ? config.boarded : config.wrong;
   }
 
-    // Put each emoji in its own span, so it can stay upright in italic text
+  // Put each emoji in its own span, so it can stay upright in italic text
   function renderGreeting(element: HTMLElement, text: string) {
     element.replaceChildren();
     text.split(/(\p{Extended_Pictographic}\uFE0F?)/u).forEach((part) => {
       if (!part) return;
       if (/\p{Extended_Pictographic}/u.test(part)) {
-        const emoji = document.createElement('span');
-        emoji.className = 'emoji';
+        const emoji = document.createElement("span");
+        emoji.className = "emoji";
         emoji.textContent = part;
         element.append(emoji);
       } else {
@@ -492,17 +602,24 @@ const scriptConfig = JSON.stringify({
       if (codes[egg]) showResult(egg, result.results[egg]);
     });
 
-        // Personal greeting with the winter scene, only when the server found a matching name
-    const greetingCard = success.querySelector<HTMLElement>('.greeting-card');
-    const greetingElement = success.querySelector<HTMLElement>('.greeting');
+    // Personal greeting with the winter scene, only when the server found a matching name
+    const greetingCard = success.querySelector<HTMLElement>(".greeting-card");
+    const greetingElement = success.querySelector<HTMLElement>(".greeting");
     if (greetingCard && greetingElement) {
-      renderGreeting(greetingElement, result.greeting ?? '');
+      renderGreeting(greetingElement, result.greeting ?? "");
       greetingCard.hidden = !result.greeting;
     }
 
     success.hidden = !result.allCorrect;
     if (result.allCorrect) {
       success.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    // Music box only with a personal greeting; the click on Check-in allows the browser to play it
+    if (result.allCorrect && result.greeting) {
+      playMusicBox(0);
+    } else {
+      stopMusicBox();
     }
   });
 </script>

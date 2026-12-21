@@ -1,5 +1,9 @@
 ---
 // Interactive aircraft: takeoff roll, rotation, climb, loop, departure
+import { getLangFromUrl, useTranslations } from '../i18n/ui';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
 ---
 
 <div class="airfield">
@@ -11,6 +15,15 @@
     </span>
   </button>
   <div class="runway" aria-hidden="true"></div>
+  <button
+    class="sound-toggle"
+    type="button"
+    aria-pressed="true"
+    data-label-on={t('aircraft.soundOn')}
+    data-label-off={t('aircraft.soundOff')}
+  >
+    🔊 {t('aircraft.soundOn')}
+  </button>
 </div>
 
 <style>
@@ -55,6 +68,26 @@
     height: auto;
     /* Pivot point above the aircraft: this turns a spin into a loop */
     transform-origin: 50% -100%;
+  }
+
+  /* Small sound switch below the runway */
+  .sound-toggle {
+    display: block;
+    margin: 0.5rem 0 0 auto;
+    padding: 0.2rem 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    color: var(--color-muted);
+    background: none;
+    border: 1px solid rgba(34, 211, 238, 0.3);
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  .sound-toggle:hover,
+  .sound-toggle:focus-visible {
+    color: var(--color-active);
   }
 
   /* Runway with dashed centreline and edge lights */
@@ -253,8 +286,58 @@
 
 <script>
   // Start the flight on click, then reset so the next flight can start
-  const aircraft = document.querySelector('.aircraft-button');
+  const aircraft = document.querySelector<HTMLButtonElement>('.aircraft-button');
   const flight = aircraft?.querySelector('.flight');
+  const soundToggle = document.querySelector<HTMLButtonElement>('.sound-toggle');
+
+  const SOUND_KEY = 'loumia-aircraft-sound';
+
+  // Real CRJ900 takeoff, trimmed to the 8 second flight animation
+  const takeoffSound = new Audio('/sounds/takeoff.mp3');
+  takeoffSound.preload = 'auto';
+
+  // Sound preference, remembered per browser (storage can fail, so stay safe)
+  function isSoundOn(): boolean {
+    try {
+      return localStorage.getItem(SOUND_KEY) !== 'off';
+    } catch {
+      return true;
+    }
+  }
+
+  function setSoundOn(on: boolean): void {
+    try {
+      localStorage.setItem(SOUND_KEY, on ? 'on' : 'off');
+    } catch {
+      // Ignore: the switch still works for this visit
+    }
+    updateToggle(on);
+    if (!on) {
+      takeoffSound.pause();
+    }
+  }
+
+  function updateToggle(on: boolean): void {
+    if (!soundToggle) return;
+    const label = on ? soundToggle.dataset.labelOn : soundToggle.dataset.labelOff;
+    soundToggle.textContent = `${on ? '🔊' : '🔇'} ${label ?? ''}`;
+    soundToggle.setAttribute('aria-pressed', String(on));
+  }
+
+  // Play the sound for the flight that has just started
+  function startFlightSound(): void {
+    if (!aircraft || !isSoundOn()) return;
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const gentle = reducedMotion && !aircraft.classList.contains('force-motion');
+
+    // Gentle taxi: softer, regular flight: full volume
+    takeoffSound.volume = gentle ? 0.3 : 0.8;
+    takeoffSound.currentTime = 0;
+    takeoffSound.play().catch(() => {
+      // The browser refused to play: the flight just goes on without sound
+    });
+  }
 
   if (aircraft && flight) {
     aircraft.addEventListener('click', () => {
@@ -267,5 +350,22 @@
         aircraft.classList.remove('is-flying', 'force-motion', 'with-loop');
       }
     });
+
+    // Sound starts whenever a flight starts: by click or by a terminal command
+    let wasFlying = false;
+    const observer = new MutationObserver(() => {
+      const isFlying = aircraft.classList.contains('is-flying');
+      if (isFlying && !wasFlying) {
+        startFlightSound();
+      }
+      wasFlying = isFlying;
+    });
+    observer.observe(aircraft, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  // Sound switch
+  if (soundToggle) {
+    updateToggle(isSoundOn());
+    soundToggle.addEventListener('click', () => setSoundOn(!isSoundOn()));
   }
 </script>

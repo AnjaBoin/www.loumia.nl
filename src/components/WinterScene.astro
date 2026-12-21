@@ -1,9 +1,24 @@
 ---
 // Winter landscape in the style of the site, shown behind the boarding pass greeting.
 // Drawn as lines in the cockpit display colours; snow and aircraft move gently.
+// Festive mode (New Year): when the card has data-track="0", the sky turns golden,
+// lights twinkle in the trees and fireworks go off.
 ---
 
 <svg class="winter-scene" viewBox="0 0 760 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <!-- Warm glow above the horizon, like a town full of party lights -->
+    <linearGradient id="gold-sky-gradient" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b1220" stop-opacity="0" />
+      <stop offset="45%" stop-color="#b45309" stop-opacity="0.22" />
+      <stop offset="70%" stop-color="#f59e0b" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#fbbf24" stop-opacity="0.25" />
+    </linearGradient>
+  </defs>
+
+  <!-- Golden sky: only visible in festive mode -->
+  <rect class="gold-sky" x="-10" y="-10" width="780" height="360" fill="url(#gold-sky-gradient)" />
+
   <!-- Stars -->
   <circle class="star" cx="339" cy="46" r="1.0" opacity="0.38" />
   <circle class="star" cx="556" cy="32" r="0.9" opacity="0.38" />
@@ -65,14 +80,14 @@
   <path class="snow-hills" d="M-6 279 Q 190 244 380 270 T 766 261 L766 346 L-6 346 Z" />
 
   <!-- Pine trees -->
-  <g transform="translate(40 268) scale(1.0)"><path class="tree" d="M0 -42 L-11 -24 L-5 -24 L-15 -10 L-8 -10 L-19 4 L19 4 L8 -10 L15 -10 L5 -24 L11 -24 Z" /><line class="tree" x1="0" y1="4" x2="0" y2="10" /></g>
-  <g transform="translate(72 262) scale(1.35)"><path class="tree" d="M0 -42 L-11 -24 L-5 -24 L-15 -10 L-8 -10 L-19 4 L19 4 L8 -10 L15 -10 L5 -24 L11 -24 Z" /><line class="tree" x1="0" y1="4" x2="0" y2="10" /></g>
-  <g transform="translate(110 270) scale(0.8)"><path class="tree" d="M0 -42 L-11 -24 L-5 -24 L-15 -10 L-8 -10 L-19 4 L19 4 L8 -10 L15 -10 L5 -24 L11 -24 Z" /><line class="tree" x1="0" y1="4" x2="0" y2="10" /></g>
-  <g transform="translate(600 262) scale(1.2)"><path class="tree" d="M0 -42 L-11 -24 L-5 -24 L-15 -10 L-8 -10 L-19 4 L19 4 L8 -10 L15 -10 L5 -24 L11 -24 Z" /><line class="tree" x1="0" y1="4" x2="0" y2="10" /></g>
-  <g transform="translate(640 258) scale(1.5)"><path class="tree" d="M0 -42 L-11 -24 L-5 -24 L-15 -10 L-8 -10 L-19 4 L19 4 L8 -10 L15 -10 L5 -24 L11 -24 Z" /><line class="tree" x1="0" y1="4" x2="0" y2="10" /></g>
-  <g transform="translate(684 266) scale(1.0)"><path class="tree" d="M0 -42 L-11 -24 L-5 -24 L-15 -10 L-8 -10 L-19 4 L19 4 L8 -10 L15 -10 L5 -24 L11 -24 Z" /><line class="tree" x1="0" y1="4" x2="0" y2="10" /></g>
-  <g transform="translate(722 262) scale(0.85)"><path class="tree" d="M0 -42 L-11 -24 L-5 -24 L-15 -10 L-8 -10 L-19 4 L19 4 L8 -10 L15 -10 L5 -24 L11 -24 Z" /><line class="tree" x1="0" y1="4" x2="0" y2="10" /></g>
-  <g transform="translate(160 272) scale(0.65)"><path class="tree" d="M0 -42 L-11 -24 L-5 -24 L-15 -10 L-8 -10 L-19 4 L19 4 L8 -10 L15 -10 L5 -24 L11 -24 Z" /><line class="tree" x1="0" y1="4" x2="0" y2="10" /></g>
+  <g transform="translate(40 268) scale(1.0)"><path class="tree" d="M0 -42 L-11 -24 L-5 -24 L-15 -10 L-8 -10 L-19 4 L19 4 L8 -10 L15 -10 L5 -24 L11 -24 Z" /><line class="tree" x1="0" y1="4" x2="0" y2="10" /><circle class="festive-light" cx="-6" cy="-30" r="1.4" style="--i: 0" /><circle class="festive-light" cx="5" cy="-22" r="1.4" style="--i: 1" /><circle class="festive-light" cx="-9" cy="-14" r="1.4" style="--i: 2" /><circle class="festive-light" cx="9" cy="-8" r="1.4" style="--i: 3" /><circle class="festive-light" cx="-13" cy="0" r="1.4" style="--i: 4" /><circle class="festive-light" cx="3" cy="-2" r="1.4" style="--i: 5" /></g>
+  <g transform="translate(72 262) scale(1.35)"><path class="tree" d="M0 -42 L-11 -24 L-5 -24 L-15 -10 L-8 -10 L-19 4 L19 4 L8 -10 L15 -10 L5 -24 L11 -24 Z" /><line class="tree" x1="0" y1="4" x2="0" y2="10" /><circle class="festive-light" cx="-6" cy="-30" r="1.4" style="--i: 6" /><circle class="festive-light" cx="5" cy="-22" r="1.4" style="--i: 0" /><circle class="festive-light" cx="-9" cy="-14" r="1.4" style="--i: 1" /><circle class="festive-light" cx="9" cy="-8" r="1.4" style="--i: 2" /><circle class="festive-light" cx="-13" cy="0" r="1.4" style="--i: 3" /><circle class="festive-light" cx="3" cy="-2" r="1.4" style="--i: 4" /></g>
+  <g transform="translate(110 270) scale(0.8)"><path class="tree" d="M0 -42 L-11 -24 L-5 -24 L-15 -10 L-8 -10 L-19 4 L19 4 L8 -10 L15 -10 L5 -24 L11 -24 Z" /><line class="tree" x1="0" y1="4" x2="0" y2="10" /><circle class="festive-light" cx="-6" cy="-30" r="1.4" style="--i: 5" /><circle class="festive-light" cx="5" cy="-22" r="1.4" style="--i: 6" /><circle class="festive-light" cx="-9" cy="-14" r="1.4" style="--i: 0" /><circle class="festive-light" cx="9" cy="-8" r="1.4" style="--i: 1" /><circle class="festive-light" cx="-13" cy="0" r="1.4" style="--i: 2" /><circle class="festive-light" cx="3" cy="-2" r="1.4" style="--i: 3" /></g>
+  <g transform="translate(600 262) scale(1.2)"><path class="tree" d="M0 -42 L-11 -24 L-5 -24 L-15 -10 L-8 -10 L-19 4 L19 4 L8 -10 L15 -10 L5 -24 L11 -24 Z" /><line class="tree" x1="0" y1="4" x2="0" y2="10" /><circle class="festive-light" cx="-6" cy="-30" r="1.4" style="--i: 4" /><circle class="festive-light" cx="5" cy="-22" r="1.4" style="--i: 5" /><circle class="festive-light" cx="-9" cy="-14" r="1.4" style="--i: 6" /><circle class="festive-light" cx="9" cy="-8" r="1.4" style="--i: 0" /><circle class="festive-light" cx="-13" cy="0" r="1.4" style="--i: 1" /><circle class="festive-light" cx="3" cy="-2" r="1.4" style="--i: 2" /></g>
+  <g transform="translate(640 258) scale(1.5)"><path class="tree" d="M0 -42 L-11 -24 L-5 -24 L-15 -10 L-8 -10 L-19 4 L19 4 L8 -10 L15 -10 L5 -24 L11 -24 Z" /><line class="tree" x1="0" y1="4" x2="0" y2="10" /><circle class="festive-light" cx="-6" cy="-30" r="1.4" style="--i: 3" /><circle class="festive-light" cx="5" cy="-22" r="1.4" style="--i: 4" /><circle class="festive-light" cx="-9" cy="-14" r="1.4" style="--i: 5" /><circle class="festive-light" cx="9" cy="-8" r="1.4" style="--i: 6" /><circle class="festive-light" cx="-13" cy="0" r="1.4" style="--i: 0" /><circle class="festive-light" cx="3" cy="-2" r="1.4" style="--i: 1" /></g>
+  <g transform="translate(684 266) scale(1.0)"><path class="tree" d="M0 -42 L-11 -24 L-5 -24 L-15 -10 L-8 -10 L-19 4 L19 4 L8 -10 L15 -10 L5 -24 L11 -24 Z" /><line class="tree" x1="0" y1="4" x2="0" y2="10" /><circle class="festive-light" cx="-6" cy="-30" r="1.4" style="--i: 2" /><circle class="festive-light" cx="5" cy="-22" r="1.4" style="--i: 3" /><circle class="festive-light" cx="-9" cy="-14" r="1.4" style="--i: 4" /><circle class="festive-light" cx="9" cy="-8" r="1.4" style="--i: 5" /><circle class="festive-light" cx="-13" cy="0" r="1.4" style="--i: 6" /><circle class="festive-light" cx="3" cy="-2" r="1.4" style="--i: 0" /></g>
+  <g transform="translate(722 262) scale(0.85)"><path class="tree" d="M0 -42 L-11 -24 L-5 -24 L-15 -10 L-8 -10 L-19 4 L19 4 L8 -10 L15 -10 L5 -24 L11 -24 Z" /><line class="tree" x1="0" y1="4" x2="0" y2="10" /><circle class="festive-light" cx="-6" cy="-30" r="1.4" style="--i: 1" /><circle class="festive-light" cx="5" cy="-22" r="1.4" style="--i: 2" /><circle class="festive-light" cx="-9" cy="-14" r="1.4" style="--i: 3" /><circle class="festive-light" cx="9" cy="-8" r="1.4" style="--i: 4" /><circle class="festive-light" cx="-13" cy="0" r="1.4" style="--i: 5" /><circle class="festive-light" cx="3" cy="-2" r="1.4" style="--i: 6" /></g>
+  <g transform="translate(160 272) scale(0.65)"><path class="tree" d="M0 -42 L-11 -24 L-5 -24 L-15 -10 L-8 -10 L-19 4 L19 4 L8 -10 L15 -10 L5 -24 L11 -24 Z" /><line class="tree" x1="0" y1="4" x2="0" y2="10" /><circle class="festive-light" cx="-6" cy="-30" r="1.4" style="--i: 0" /><circle class="festive-light" cx="5" cy="-22" r="1.4" style="--i: 1" /><circle class="festive-light" cx="-9" cy="-14" r="1.4" style="--i: 2" /><circle class="festive-light" cx="9" cy="-8" r="1.4" style="--i: 3" /><circle class="festive-light" cx="-13" cy="0" r="1.4" style="--i: 4" /><circle class="festive-light" cx="3" cy="-2" r="1.4" style="--i: 5" /></g>
 
   <!-- Approach lights of the runway, waiting for you -->
   <circle class="runway-light" cx="286" cy="322" r="2.2" style="--i: 0" />
@@ -134,14 +149,66 @@
   <circle class="flake" cx="512" cy="91" r="1.4" style="--duration: 13.4s; --delay: -14.9s; --drift: -16px" />
 </svg>
 
+<!-- Fireworks for the New Year: drawn on a canvas, only in festive mode -->
+<canvas class="fireworks" aria-hidden="true"></canvas>
+
 <style>
   .winter-scene {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0; /* always anchored at the bottom of the card */
+    width: 100%;
+    height: auto;
+    aspect-ratio: 760 / 340; /* fixed proportions: the landscape never zooms */
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* Festive mode: golden sky, fades in softly */
+  .gold-sky {
+    opacity: 0;
+    transition: opacity 1.5s ease;
+  }
+
+  :global(.greeting-card[data-track="1"]) .gold-sky {
+    opacity: 1;
+  }
+
+  /* Party lights in the trees, twinkling one after another */
+  .festive-light {
+    fill: #fbbf24;
+    opacity: 0;
+    transition: opacity 1s ease;
+  }
+
+  .festive-light:nth-of-type(3n) {
+    fill: #f472b6;
+  }
+
+  .festive-light:nth-of-type(3n + 1) {
+    fill: #f8fafc;
+  }
+
+  :global(.greeting-card[data-track="1"]) .festive-light {
+    opacity: 1;
+    animation: twinkle 1.6s ease-in-out infinite;
+    animation-delay: calc(var(--i) * 0.23s);
+  }
+
+  .fireworks {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     z-index: 0;
     pointer-events: none;
+    opacity: 0;
+    transition: opacity 1s ease;
+  }
+
+  :global(.greeting-card[data-track="1"]) .fireworks {
+    opacity: 1;
   }
 
   .star {
@@ -243,6 +310,16 @@
     }
   }
 
+  @keyframes twinkle {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.25;
+    }
+  }
+
   @keyframes approach-light {
     0%,
     100% {
@@ -262,8 +339,174 @@
 
     .strobe,
     .runway-light,
-    .flake {
+    .flake,
+    :global(.greeting-card[data-track="1"]) .festive-light {
       animation: none;
     }
   }
 </style>
+
+<script>
+  // Fireworks on a canvas: rockets rise, burst into sparks, sparks fall and fade
+  const canvas = document.querySelector<HTMLCanvasElement>('.fireworks');
+  const card = canvas?.closest<HTMLElement>('.greeting-card');
+  const context = canvas?.getContext('2d');
+
+  const FESTIVE_TRACK = '1';
+  const COLORS = ['#fbbf24', '#f472b6', '#22d3ee', '#f8fafc', '#a3e635', '#fb923c'];
+
+  interface Rocket {
+    x: number;
+    y: number;
+    vy: number;
+    targetY: number;
+    color: string;
+  }
+
+  interface Spark {
+    x: number;
+    y: number;
+    vx: number;
+    vy: number;
+    life: number;
+    maxLife: number;
+    color: string;
+  }
+
+  if (canvas && card && context) {
+    const ctx = context;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let rockets: Rocket[] = [];
+    let sparks: Spark[] = [];
+    let width = 0;
+    let height = 0;
+    let frameId = 0;
+    let lastFrame = 0;
+    let nextLaunch = 0;
+
+    const pick = <T,>(list: T[]): T => list[Math.floor(Math.random() * list.length)];
+
+    // Match the canvas to the card, sharp on high resolution screens
+    function resize() {
+      const rect = canvas!.getBoundingClientRect();
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      width = rect.width;
+      height = rect.height;
+      canvas!.width = Math.round(width * ratio);
+      canvas!.height = Math.round(height * ratio);
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    }
+
+    function isActive(): boolean {
+      return card!.dataset.track === FESTIVE_TRACK && !card!.hidden && !reducedMotion;
+    }
+
+    function launchRocket() {
+      rockets.push({
+        x: width * (0.12 + Math.random() * 0.76),
+        y: height * 0.8,
+        vy: -(height * 0.011 + Math.random() * height * 0.004),
+        targetY: height * (0.1 + Math.random() * 0.3),
+        color: pick(COLORS),
+      });
+    }
+
+    function explode(rocket: Rocket) {
+      const count = 50 + Math.floor(Math.random() * 30);
+      const power = Math.max(width, 320) / 260;
+      const second = Math.random() < 0.4 ? pick(COLORS) : rocket.color;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.15;
+        const speed = power * (0.6 + Math.random() * 0.9);
+        sparks.push({
+          x: rocket.x,
+          y: rocket.y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 0,
+          maxLife: 50 + Math.random() * 35,
+          color: i % 3 === 0 ? second : rocket.color,
+        });
+      }
+    }
+
+    function frame(time: number) {
+      // Time step relative to 60 frames per second, capped after a pause
+      const dt = lastFrame ? Math.min((time - lastFrame) / 16.7, 3) : 1;
+      lastFrame = time;
+
+      // Fade what was drawn before: this leaves short glowing trails
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+      ctx.fillRect(0, 0, width, height);
+      ctx.globalCompositeOperation = 'lighter';
+
+      // New rockets, now and then two at once
+      if (isActive() && time >= nextLaunch) {
+        launchRocket();
+        if (Math.random() < 0.3) launchRocket();
+        nextLaunch = time + 500 + Math.random() * 900;
+      }
+
+      rockets = rockets.filter((rocket) => {
+        rocket.y += rocket.vy * dt;
+        rocket.vy *= 0.985;
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = rocket.color;
+        ctx.beginPath();
+        ctx.arc(rocket.x, rocket.y, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+        if (rocket.y <= rocket.targetY || rocket.vy > -1) {
+          explode(rocket);
+          return false;
+        }
+        return true;
+      });
+
+      sparks = sparks.filter((spark) => {
+        spark.vx *= 0.97;
+        spark.vy = spark.vy * 0.97 + 0.035 * dt;
+        spark.x += spark.vx * dt;
+        spark.y += spark.vy * dt;
+        spark.life += dt;
+        const fade = 1 - spark.life / spark.maxLife;
+        if (fade <= 0) return false;
+        ctx.globalAlpha = fade;
+        ctx.fillStyle = spark.color;
+        ctx.beginPath();
+        ctx.arc(spark.x, spark.y, 1.6, 0, Math.PI * 2);
+        ctx.fill();
+        return true;
+      });
+      ctx.globalAlpha = 1;
+
+      // Keep going while active or while the last sparks are still fading
+      if (isActive() || rockets.length || sparks.length) {
+        frameId = requestAnimationFrame(frame);
+      } else {
+        ctx.clearRect(0, 0, width, height);
+        frameId = 0;
+      }
+    }
+
+    function update() {
+      if (isActive() && !frameId) {
+        resize();
+        lastFrame = 0;
+        nextLaunch = 0;
+        frameId = requestAnimationFrame(frame);
+      }
+    }
+
+    // Start and stop when the chosen song (data-track) or the visibility of the card changes
+    new MutationObserver(update).observe(card, {
+      attributes: true,
+      attributeFilter: ['data-track', 'hidden'],
+    });
+
+    new ResizeObserver(() => {
+      if (frameId) resize();
+    }).observe(card);
+  }
+</script>
