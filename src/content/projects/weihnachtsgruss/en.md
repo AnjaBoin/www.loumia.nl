@@ -27,6 +27,16 @@ When I saw that a name could be entered too, the next idea was born quickly: why
 ### A wintry Christmas world
  
 It is Christmas, after all! I wanted to thank the instructors of the BFW and my beloved classmates in a special way. So I created a wintry setting that matches the style of my website: a snowy landscape, falling snowflakes, and a small aircraft flying across the night sky.
+
+### Music, fireworks and a dash of Anja
+
+I had a huge amount of fun coming up with the easter eggs. Whoever finds all three gets a personal greeting as a little bonus. Below it you can choose the music, and the landscape joins in:
+
+- **Oldies-Style:** a quiet, snowy winter night
+- **Anja-Style:** a golden sky, twinkling lights in the fir trees and New Year's fireworks
+- **Groovy-Style:** a disco with a mirror ball, spotlights and dancing fir trees
+
+The Anja-Style suits me perfectly: a little more sparkle, a little more swing. That is exactly what I love about this project. Every now and then, my own personality gets to show on the website.
  
 ### A secret Atari version
  

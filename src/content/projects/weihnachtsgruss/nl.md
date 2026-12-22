@@ -27,6 +27,16 @@ Toen ik zag dat je er ook een naam kon invullen, was het volgende idee snel gebo
 ### Een winterse kerstwereld
  
 Het is tenslotte kerst! Ik wilde de docenten en mijn lieve medestudenten van het BFW op een bijzondere manier bedanken. Daarom ontstond een winters decor, in de stijl van mijn website: een besneeuwd landschap, vallende sneeuwvlokken en een klein vliegtuigje dat door de nachtelijke hemel vliegt.
+
+### Muziek, vuurwerk en een snufje Anja
+
+Ik had reusachtig veel lol in het bedenken van de easter eggs. Wie ze alle drie vindt, krijgt als extraatje een persoonlijke groet. En daaronder kun je de muziek kiezen, waarbij het landschap meedoet:
+
+- **Oldies-Style:** een rustige, besneeuwde winternacht
+- **Anja-Style:** een gouden lucht, twinkelende lichtjes in de dennenbomen en vuurwerk voor het nieuwe jaar
+- **Groovy-Style:** een disco met discobal, spotlights en dansende dennenbomen
+
+De Anja-Style past precies bij mij: wat meer glans, wat meer pit. Dat vind ik juist zo leuk aan dit project. Af en toe mag mijn eigen persoonlijkheid op de website te zien zijn.
  
 ### Een geheime Atari-versie
  

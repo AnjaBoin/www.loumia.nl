@@ -27,6 +27,16 @@ Als ich sah, dass sich auch ein Name eingeben ließ, war die nächste Idee schne
 ### Eine winterliche Weihnachtswelt
  
 Es ist schließlich Weihnachten! Ich wollte den Ausbilderinnen und Ausbildern des BFW und auch meine liebe Mitschüler auf eine besondere Weise Danke sagen. Deshalb entstand eine winterliche Kulisse, passend zum Stil meiner Website: eine verschneite Landschaft, fallende Schneeflocken und ein kleines Flugzeug, das durch den nächtlichen Himmel fliegt.
+
+### Musik, Feuerwerk und eine Prise Anja
+
+Beim Ausdenken der Easter Eggs hatte ich riesigen Spaß. Wer alle drei findet, bekommt als kleines Extra einen persönlichen Gruß. Und darunter kann man die Musik wählen, die Landschaft spielt dabei mit:
+
+- **Oldies-Style:** eine ruhige, verschneite Winternacht
+- **Anja-Style:** ein goldener Himmel, funkelnde Lichter in den Tannen und ein Feuerwerk zum neuen Jahr
+- **Groovy-Style:** eine Disco mit Discokugel, Scheinwerfern und tanzenden Tannenbäumen
+
+Der Anja-Style passt genau zu mir: etwas mehr Glanz, etwas mehr Schwung. Genau das gefällt mir an diesem Projekt. Ab und zu darf man meine eigene Persönlichkeit auf der Website sehen.
  
 ### Eine geheime Atari-Version
  
