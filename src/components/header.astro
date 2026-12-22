@@ -13,6 +13,7 @@ const t = useTranslations(lang);
 
 // Menu items: aviation term plus translated plain term
 const navItems = [
+  { path: "/", label: "Homebase", sub: t("nav.home") },
   { path: "/preflight", label: "Preflight", sub: t("nav.preflight") },
   { path: "/logbook", label: "Logbook", sub: t("nav.logbook") },
   { path: "/checklist", label: "Checklist", sub: t("nav.checklist") },
@@ -30,6 +31,19 @@ const languageLinks = Object.keys(languages).map((code) => ({
 
 const currentPath = Astro.url.pathname;
 const { sticky = true } = Astro.props;
+
+// Remove a trailing slash, so "/en/" and "/en" count as the same page
+const withoutSlash = (path: string) => path.replace(/\/$/, "") || "/";
+
+// Is this menu item the current page? The homepage only on itself, the others also on their subpages
+function isCurrent(href: string) {
+  const current = withoutSlash(currentPath);
+  const target = withoutSlash(href);
+  if (target === withoutSlash(localizePath(lang, "/"))) {
+    return current === target;
+  }
+  return current === target || current.startsWith(target + "/");
+}
 ---
 
 <header class:list={["site-header", { sticky }]}>
@@ -37,19 +51,14 @@ const { sticky = true } = Astro.props;
     Anja Boin <span class="cursor">_</span>
   </a>
 
-  <nav aria-label="Main navigation">
+    <nav aria-label="Main navigation">
     <ul class="nav-list">
       {navItems.map((item) => (
         <li>
           <a
             href={item.href}
             class="nav-link"
-            aria-current={
-              currentPath === item.href ||
-              currentPath.startsWith(item.href + "/")
-                ? "page"
-                : undefined
-            }
+            aria-current={isCurrent(item.href) ? "page" : undefined}
           >
             <span class="nav-label">{item.label}</span>
             <span class="nav-sub">{item.sub}</span>
@@ -91,8 +100,8 @@ const { sticky = true } = Astro.props;
   }
   /* Sticky header */
   .site-header.sticky {
-  position: sticky;
-  top: 0;
+    position: sticky;
+    top: 0;
   }
 
   /* Logo with blinking terminal cursor */

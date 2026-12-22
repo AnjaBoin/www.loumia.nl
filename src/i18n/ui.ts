@@ -10,6 +10,7 @@ export const defaultLang = 'de';
 // All interface texts per language
 export const ui = {
   de: {
+    'nav.home': 'Startseite',
     'nav.preflight': 'Über mich',
     'nav.logbook': 'Projekte',
     'nav.checklist': 'Fähigkeiten',
@@ -77,6 +78,7 @@ export const ui = {
     'loumia.back': '← Zurück zur Startseite',
   },
   en: {
+    'nav.home': 'Home',
     'nav.preflight': 'About me',
     'nav.logbook': 'Projects',
     'nav.checklist': 'Skills',
@@ -144,6 +146,7 @@ export const ui = {
     'loumia.back': '← Back to the homepage',
   },
   nl: {
+    'nav.home': 'Startpagina',
     'nav.preflight': 'Over mij',
     'nav.logbook': 'Projecten',
     'nav.checklist': 'Vaardigheden',
