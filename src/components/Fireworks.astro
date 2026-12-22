@@ -1,0 +1,203 @@
+---
+// Fireworks on a canvas, for any greeting card scene.
+// Goes off while the greeting card has data-track equal to the "track" prop,
+// e.g. <Fireworks track="1" /> = fireworks with the second music button.
+interface Props {
+  track: string;
+}
+
+const { track } = Astro.props;
+---
+
+<canvas class="fireworks-canvas" data-track={track} aria-hidden="true"></canvas>
+
+<style>
+  .fireworks-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 1s ease;
+  }
+
+  .fireworks-canvas.is-active {
+    opacity: 1;
+  }
+</style>
+
+<script>
+  // Rockets rise, burst into sparks, sparks fall and fade
+  const COLORS = ['#fbbf24', '#f472b6', '#22d3ee', '#f8fafc', '#a3e635', '#fb923c'];
+
+  interface Rocket {
+    x: number;
+    y: number;
+    vy: number;
+    targetY: number;
+    color: string;
+  }
+
+  interface Spark {
+    x: number;
+    y: number;
+    vx: number;
+    vy: number;
+    life: number;
+    maxLife: number;
+    color: string;
+  }
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pick = <T,>(list: T[]): T => list[Math.floor(Math.random() * list.length)];
+
+  // Every fireworks canvas on the page gets its own show
+  document.querySelectorAll<HTMLCanvasElement>('.fireworks-canvas').forEach((canvas) => {
+    const card = canvas.closest<HTMLElement>('.greeting-card');
+    const ctx = canvas.getContext('2d');
+    if (!card || !ctx) return;
+
+    const activeTrack = canvas.dataset.track;
+
+    let rockets: Rocket[] = [];
+    let sparks: Spark[] = [];
+    let width = 0;
+    let height = 0;
+    let frameId = 0;
+    let lastFrame = 0;
+    let nextLaunch = 0;
+
+    // Match the canvas to the card, sharp on high resolution screens
+    function resize() {
+      const rect = canvas.getBoundingClientRect();
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      width = rect.width;
+      height = rect.height;
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      ctx!.setTransform(ratio, 0, 0, ratio, 0, 0);
+    }
+
+    // Active: the right song is playing, the card is visible and the canvas is in a visible scene
+    function isActive(): boolean {
+      return (
+        card!.dataset.track === activeTrack &&
+        !card!.hidden &&
+        canvas.offsetParent !== null &&
+        !reducedMotion
+      );
+    }
+
+    function launchRocket() {
+      rockets.push({
+        x: width * (0.12 + Math.random() * 0.76),
+        y: height * 0.8,
+        vy: -(height * 0.011 + Math.random() * height * 0.004),
+        targetY: height * (0.1 + Math.random() * 0.3),
+        color: pick(COLORS),
+      });
+    }
+
+    function explode(rocket: Rocket) {
+      const count = 50 + Math.floor(Math.random() * 30);
+      const power = Math.max(width, 320) / 260;
+      const second = Math.random() < 0.4 ? pick(COLORS) : rocket.color;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.15;
+        const speed = power * (0.6 + Math.random() * 0.9);
+        sparks.push({
+          x: rocket.x,
+          y: rocket.y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 0,
+          maxLife: 50 + Math.random() * 35,
+          color: i % 3 === 0 ? second : rocket.color,
+        });
+      }
+    }
+
+    function frame(time: number) {
+      // Time step relative to 60 frames per second, capped after a pause
+      const dt = lastFrame ? Math.min((time - lastFrame) / 16.7, 3) : 1;
+      lastFrame = time;
+      const active = isActive();
+
+      // Fade what was drawn before: this leaves short glowing trails
+      ctx!.globalCompositeOperation = 'destination-out';
+      ctx!.fillStyle = 'rgba(0, 0, 0, 0.22)';
+      ctx!.fillRect(0, 0, width, height);
+      ctx!.globalCompositeOperation = 'lighter';
+
+      // New rockets, now and then two at once
+      if (active && time >= nextLaunch) {
+        launchRocket();
+        if (Math.random() < 0.3) launchRocket();
+        nextLaunch = time + 500 + Math.random() * 900;
+      }
+
+      rockets = rockets.filter((rocket) => {
+        rocket.y += rocket.vy * dt;
+        rocket.vy *= 0.985;
+        ctx!.globalAlpha = 1;
+        ctx!.fillStyle = rocket.color;
+        ctx!.beginPath();
+        ctx!.arc(rocket.x, rocket.y, 1.8, 0, Math.PI * 2);
+        ctx!.fill();
+        if (rocket.y <= rocket.targetY || rocket.vy > -1) {
+          explode(rocket);
+          return false;
+        }
+        return true;
+      });
+
+      sparks = sparks.filter((spark) => {
+        spark.vx *= 0.97;
+        spark.vy = spark.vy * 0.97 + 0.035 * dt;
+        spark.x += spark.vx * dt;
+        spark.y += spark.vy * dt;
+        spark.life += dt;
+        const fade = 1 - spark.life / spark.maxLife;
+        if (fade <= 0) return false;
+        ctx!.globalAlpha = fade;
+        ctx!.fillStyle = spark.color;
+        ctx!.beginPath();
+        ctx!.arc(spark.x, spark.y, 1.6, 0, Math.PI * 2);
+        ctx!.fill();
+        return true;
+      });
+      ctx!.globalAlpha = 1;
+
+      // Keep going while active or while the last sparks are still fading
+      if (active || rockets.length || sparks.length) {
+        frameId = requestAnimationFrame(frame);
+      } else {
+        ctx!.clearRect(0, 0, width, height);
+        frameId = 0;
+      }
+    }
+
+    function update() {
+      const active = isActive();
+      canvas.classList.toggle('is-active', active);
+      if (active && !frameId) {
+        resize();
+        lastFrame = 0;
+        nextLaunch = 0;
+        frameId = requestAnimationFrame(frame);
+      }
+    }
+
+    // Start and stop when the chosen song (data-track) or the visibility of the card changes
+    new MutationObserver(update).observe(card, {
+      attributes: true,
+      attributeFilter: ['data-track', 'hidden', 'data-scene'],
+    });
+
+    new ResizeObserver(() => {
+      if (frameId) resize();
+    }).observe(card);
+  });
+</script>

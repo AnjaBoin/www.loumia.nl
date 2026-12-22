@@ -1,0 +1,735 @@
+---
+// Beach landscape for the standard greeting on the boarding pass.
+// Drawn as lines in the cockpit display colours, like the winter scene.
+// Quiet mode (default): sunset over the sea, gently swaying palm trees.
+// Party mode: when the card has data-track="1", the sky turns pink, party lights
+// light up between the palms, the palm trees dance to the beat and fireworks go off.
+import Fireworks from "./Fireworks.astro";
+---
+
+<svg class="beach-scene" viewBox="0 -340 760 680" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <!-- Sunset sky: dark at the top, warm at the horizon -->
+    <linearGradient id="sunset-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b1220" stop-opacity="0" />
+      <stop offset="55%" stop-color="#9a3412" stop-opacity="0.25" />
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.45" />
+    </linearGradient>
+
+    <!-- Party sky: pink and purple, only in party mode -->
+    <linearGradient id="party-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7c3aed" stop-opacity="0" />
+      <stop offset="63%" stop-color="#7c3aed" stop-opacity="0.25" />
+      <stop offset="100%" stop-color="#db2777" stop-opacity="0.45" />
+    </linearGradient>
+
+    <!-- Everything below the horizon is hidden from the sun -->
+    <clipPath id="above-horizon">
+      <rect x="0" y="-340" width="760" height="530" />
+    </clipPath>
+
+    <!-- The dolphin is only visible above the water line -->
+    <clipPath id="above-water">
+      <rect x="0" y="-340" width="760" height="571" />
+    </clipPath>
+  </defs>
+
+  <!-- Skies -->
+  <rect x="-10" y="-10" width="780" height="200" fill="url(#sunset-sky)" />
+  <rect class="party-sky" x="-10" y="-350" width="780" height="540" fill="url(#party-sky)" />
+
+  <!-- Extra stars higher up, only visible when the card is tall; they fade towards the top -->
+  <circle class="star high-star" cx="686" cy="-71" r="0.8" style="opacity: 0.66" />
+  <circle class="star high-star" cx="147" cy="-96" r="1.4" style="opacity: 0.62" />
+  <circle class="star high-star" cx="152" cy="-28" r="1.4" style="opacity: 0.75" />
+  <circle class="star high-star" cx="458" cy="-199" r="0.7" style="opacity: 0.42" />
+  <circle class="star high-star" cx="34" cy="-24" r="0.8" style="opacity: 0.75" />
+  <circle class="star high-star" cx="533" cy="-252" r="1.3" style="opacity: 0.32" />
+  <circle class="star high-star" cx="452" cy="-240" r="0.8" style="opacity: 0.34" />
+  <circle class="star high-star" cx="545" cy="-313" r="0.8" style="opacity: 0.20" />
+  <circle class="star high-star" cx="425" cy="-60" r="1.2" style="opacity: 0.69" />
+  <circle class="star high-star" cx="215" cy="-39" r="0.8" style="opacity: 0.73" />
+  <circle class="star high-star" cx="17" cy="-248" r="1.0" style="opacity: 0.33" />
+  <circle class="star high-star" cx="50" cy="-278" r="0.9" style="opacity: 0.27" />
+  <circle class="star high-star" cx="434" cy="-293" r="0.9" style="opacity: 0.24" />
+  <circle class="star high-star" cx="673" cy="-18" r="1.2" style="opacity: 0.77" />
+  <circle class="star high-star" cx="523" cy="-146" r="0.7" style="opacity: 0.52" />
+  <circle class="star high-star" cx="31" cy="-329" r="1.4" style="opacity: 0.17" />
+  <circle class="star high-star" cx="531" cy="-24" r="0.6" style="opacity: 0.75" />
+  <circle class="star high-star" cx="482" cy="-179" r="1.3" style="opacity: 0.46" />
+  <circle class="star high-star" cx="244" cy="-12" r="0.7" style="opacity: 0.78" />
+  <circle class="star high-star" cx="415" cy="-97" r="1.4" style="opacity: 0.61" />
+  <circle class="star high-star" cx="558" cy="-108" r="1.3" style="opacity: 0.59" />
+  <circle class="star high-star" cx="691" cy="-221" r="1.2" style="opacity: 0.38" />
+  <circle class="star high-star" cx="681" cy="-54" r="1.0" style="opacity: 0.70" />
+  <circle class="star high-star" cx="598" cy="-56" r="1.1" style="opacity: 0.69" />
+  <circle class="star high-star" cx="474" cy="-212" r="1.1" style="opacity: 0.40" />
+  <circle class="star high-star" cx="462" cy="-309" r="1.2" style="opacity: 0.21" />
+  <circle class="star high-star" cx="750" cy="-51" r="1.3" style="opacity: 0.70" />
+  <circle class="star high-star" cx="296" cy="-98" r="1.1" style="opacity: 0.61" />
+  <circle class="star high-star" cx="335" cy="-64" r="0.7" style="opacity: 0.68" />
+  <circle class="star high-star" cx="568" cy="-325" r="1.1" style="opacity: 0.18" />
+  <circle class="star high-star" cx="366" cy="-261" r="1.2" style="opacity: 0.30" />
+  <circle class="star high-star" cx="378" cy="-137" r="1.4" style="opacity: 0.54" />
+  <circle class="star high-star" cx="197" cy="-331" r="0.9" style="opacity: 0.17" />
+  <circle class="star high-star" cx="514" cy="-270" r="0.8" style="opacity: 0.28" />
+  <circle class="star high-star" cx="684" cy="-122" r="1.0" style="opacity: 0.57" />
+  <circle class="star high-star" cx="674" cy="-229" r="1.2" style="opacity: 0.36" />
+
+  <!-- A few early stars -->
+  <circle class="star" cx="80" cy="30" r="1.1" />
+  <circle class="star" cx="190" cy="58" r="0.8" />
+  <circle class="star" cx="300" cy="22" r="1.2" />
+  <circle class="star" cx="430" cy="44" r="0.9" />
+  <circle class="star" cx="610" cy="26" r="1.1" />
+  <circle class="star" cx="700" cy="60" r="0.8" />
+
+  <!-- Setting sun, half below the horizon -->
+  <g clip-path="url(#above-horizon)">
+    <circle class="sun-glow" cx="500" cy="190" r="58" />
+    <circle class="sun" cx="500" cy="190" r="38" />
+  </g>
+
+  <!-- Seagulls -->
+  <g class="gulls">
+    <path class="gull" d="M140 80 q6 -6 12 0 q6 -6 12 0" />
+    <path class="gull" d="M175 66 q5 -5 10 0 q5 -5 10 0" />
+    <path class="gull" d="M600 92 q5 -5 10 0 q5 -5 10 0" />
+  </g>
+
+  <!-- Aircraft with navigation lights, on its way to the holiday destination -->
+  <g class="aircraft">
+    <path class="aircraft-body" d="M-22 0 L14 -2 C20 -2 24 0 24 1 C24 2 20 3 14 3 L-22 2 Z M-4 0 L6 -12 L10 -12 L6 1 Z M-4 2 L4 10 L8 10 L5 2 Z M-20 0 L-24 -8 L-20 -8 L-14 0 Z" />
+    <circle class="nav-light" cx="6" cy="-12" r="1.8" />
+    <circle class="strobe" cx="24" cy="1" r="1.6" />
+  </g>
+
+  <!-- Sea with the reflection of the sun -->
+  <rect class="sea" x="-10" y="190" width="780" height="80" />
+  <line class="horizon" x1="-10" y1="190" x2="770" y2="190" />
+  <line class="reflection" x1="470" y1="200" x2="530" y2="200" style="--delay: 0s" />
+  <line class="reflection" x1="478" y1="210" x2="522" y2="210" style="--delay: -0.6s" />
+  <line class="reflection" x1="486" y1="221" x2="514" y2="221" style="--delay: -1.2s" />
+  <line class="reflection" x1="492" y1="233" x2="508" y2="233" style="--delay: -1.8s" />
+
+  <!-- Glittering sea: little lights twinkle on the water, most of them near the sun -->
+  <circle class="glitter" cx="482" cy="205" r="1.3" style="--delay: -0.2s; --speed: 2.5s" />
+  <circle class="glitter" cx="487" cy="200" r="1.2" style="--delay: -0.1s; --speed: 2.3s" />
+  <circle class="glitter" cx="457" cy="202" r="1.1" style="--delay: -2.5s; --speed: 1.8s" />
+  <circle class="glitter" cx="472" cy="235" r="1.6" style="--delay: -1.7s; --speed: 2.2s" />
+  <circle class="glitter" cx="548" cy="199" r="1.5" style="--delay: -0.9s; --speed: 1.8s" />
+  <circle class="glitter" cx="462" cy="215" r="1.5" style="--delay: -0.5s; --speed: 2.5s" />
+  <circle class="glitter" cx="514" cy="219" r="1.2" style="--delay: -0.2s; --speed: 1.7s" />
+  <circle class="glitter" cx="471" cy="238" r="1.1" style="--delay: -0.9s; --speed: 2.5s" />
+  <circle class="glitter" cx="495" cy="215" r="1.4" style="--delay: -2.1s; --speed: 2.0s" />
+  <circle class="glitter" cx="507" cy="229" r="1.5" style="--delay: -2.2s; --speed: 2.1s" />
+  <circle class="glitter" cx="548" cy="203" r="1.1" style="--delay: -2.3s; --speed: 1.8s" />
+  <circle class="glitter" cx="499" cy="198" r="1.3" style="--delay: -2.3s; --speed: 2.5s" />
+  <circle class="glitter" cx="538" cy="215" r="1.4" style="--delay: -1.8s; --speed: 2.5s" />
+  <circle class="glitter" cx="496" cy="248" r="1.6" style="--delay: -1.4s; --speed: 2.7s" />
+  <circle class="glitter" cx="55" cy="242" r="1.3" style="--delay: -3.0s; --speed: 2.9s" />
+  <circle class="glitter" cx="221" cy="221" r="1.3" style="--delay: -0.1s; --speed: 2.3s" />
+  <circle class="glitter" cx="134" cy="204" r="0.8" style="--delay: -2.3s; --speed: 1.8s" />
+  <circle class="glitter" cx="193" cy="222" r="1.5" style="--delay: -0.2s; --speed: 2.3s" />
+  <circle class="glitter" cx="417" cy="254" r="1.5" style="--delay: -2.6s; --speed: 2.0s" />
+  <circle class="glitter" cx="317" cy="220" r="1.5" style="--delay: -2.9s; --speed: 1.8s" />
+  <circle class="glitter" cx="140" cy="211" r="1.0" style="--delay: -1.5s; --speed: 2.5s" />
+  <circle class="glitter" cx="204" cy="196" r="1.1" style="--delay: -1.1s; --speed: 2.5s" />
+  <circle class="glitter" cx="715" cy="242" r="1.2" style="--delay: -1.9s; --speed: 2.7s" />
+  <circle class="glitter" cx="50" cy="255" r="1.4" style="--delay: -2.6s; --speed: 2.9s" />
+  <circle class="glitter" cx="300" cy="222" r="0.9" style="--delay: -1.9s; --speed: 1.7s" />
+  <circle class="glitter" cx="60" cy="210" r="0.9" style="--delay: -1.0s; --speed: 1.7s" />
+  <circle class="glitter" cx="10" cy="206" r="0.9" style="--delay: -1.1s; --speed: 1.6s" />
+  <circle class="glitter" cx="657" cy="237" r="0.9" style="--delay: -0.8s; --speed: 2.2s" />
+  <circle class="glitter" cx="279" cy="204" r="1.5" style="--delay: -3.0s; --speed: 2.3s" />
+  <circle class="glitter" cx="368" cy="202" r="0.9" style="--delay: -1.0s; --speed: 2.0s" />
+
+  <!-- Waves, rolling slowly sideways -->
+  <path class="wave" d="M-40 214 q20 -6 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" style="--speed: 9s" />
+  <path class="wave" d="M-40 240 q20 -6 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" style="--speed: 6s" />
+
+  <!-- Dolphin: jumps out of the water now and then, following an arc -->
+  <g clip-path="url(#above-water)">
+    <g class="dolphin">
+      <path class="dolphin-body" d="M-20 0 C -12 -8 8 -9 18 -3 L 25 -1 L 18 1 C 10 5 -6 6 -14 3 L -22 8 L -20 1 L -25 -5 Z" />
+      <path class="dolphin-body" d="M-2 -6 L 1 -13 L 6 -6" />
+      <circle class="dolphin-eye" cx="13" cy="-3" r="0.9" />
+      <animateMotion
+        class="dolphin-jump"
+        dur="4.5s"
+        repeatCount="indefinite"
+        rotate="auto"
+        calcMode="linear"
+        keyPoints="0;0;1;1"
+        keyTimes="0;0.25;0.7;1"
+        path="M235 250 Q 290 140 345 250"
+      />
+    </g>
+
+    <!-- Little dolphin, jumping just behind the big one -->
+    <g class="dolphin">
+      <g transform="scale(0.65)">
+        <path class="dolphin-body" d="M-20 0 C -12 -8 8 -9 18 -3 L 25 -1 L 18 1 C 10 5 -6 6 -14 3 L -22 8 L -20 1 L -25 -5 Z" />
+        <path class="dolphin-body" d="M-2 -6 L 1 -13 L 6 -6" />
+        <circle class="dolphin-eye" cx="13" cy="-3" r="0.9" />
+      </g>
+      <animateMotion
+        class="dolphin-jump"
+        dur="4.5s"
+        begin="0.45s"
+        repeatCount="indefinite"
+        rotate="auto"
+        calcMode="linear"
+        keyPoints="0;0;1;1"
+        keyTimes="0;0.25;0.7;1"
+        path="M205 248 Q 250 165 295 248"
+      />
+    </g>
+  </g>
+
+  <!-- Snorkeler: head, mask and snorkel just above the water, bobbing on the waves -->
+  <g class="snorkeler">
+    <path class="snorkel-head" d="M604 229 a11 9 0 0 1 22 0" />
+    <rect class="snorkel-mask" x="608" y="220" width="14" height="6" rx="2" />
+    <path class="snorkel-tube" d="M625 224 V 206 q0 -4 4 -4" />
+    <line class="snorkel-tip" x1="629" y1="202" x2="633" y2="202" />
+  </g>
+
+  <!-- Beach -->
+  <path class="sand" d="M-10 268 Q 200 250 380 262 T 770 256 L770 350 L-10 350 Z" />
+
+  <!-- Party lights: a garland between the two palm trees on the left, and on the right -->
+  <path class="garland" d="M70 128 Q 125 168 180 140" />
+  <path class="garland" d="M598 120 Q 640 160 690 134" />
+  <g class="party-lights">
+    <circle class="party-light" cx="85" cy="138" r="2.4" style="--i: 0" />
+    <circle class="party-light" cx="102" cy="146" r="2.4" style="--i: 1" />
+    <circle class="party-light" cx="120" cy="151" r="2.4" style="--i: 2" />
+    <circle class="party-light" cx="138" cy="152" r="2.4" style="--i: 3" />
+    <circle class="party-light" cx="156" cy="149" r="2.4" style="--i: 4" />
+    <circle class="party-light" cx="172" cy="143" r="2.4" style="--i: 5" />
+    <circle class="party-light" cx="612" cy="131" r="2.4" style="--i: 6" />
+    <circle class="party-light" cx="628" cy="138" r="2.4" style="--i: 7" />
+    <circle class="party-light" cx="645" cy="142" r="2.4" style="--i: 8" />
+    <circle class="party-light" cx="662" cy="141" r="2.4" style="--i: 9" />
+    <circle class="party-light" cx="678" cy="137" r="2.4" style="--i: 10" />
+  </g>
+
+  <!-- Palm trees: trunk and leaves sway from the foot of the trunk -->
+  <g class="palm" style="--sway: 2deg; --delay: 0s">
+    <path class="trunk" d="M62 300 C 60 250 64 190 72 126" />
+    <path class="trunk-ring" d="M60 280 h6 M61 258 h6 M62 236 h6 M64 214 h6 M66 192 h6 M68 170 h6 M70 148 h6" />
+    <path class="leaf" d="M72 126 C 50 110 28 116 14 136" />
+    <path class="leaf" d="M72 126 C 58 98 36 92 20 100" />
+    <path class="leaf" d="M72 126 C 76 96 96 84 116 88" />
+    <path class="leaf" d="M72 126 C 96 112 118 120 128 140" />
+    <path class="leaf" d="M72 126 C 72 104 64 86 52 78" />
+    <circle class="coconut" cx="69" cy="131" r="3" />
+    <circle class="coconut" cx="76" cy="132" r="3" />
+  </g>
+
+  <g class="palm" style="--sway: -2.5deg; --delay: -1.3s">
+    <path class="trunk" d="M196 296 C 194 256 188 196 178 138" />
+    <path class="trunk-ring" d="M191 276 h6 M190 254 h6 M188 232 h6 M186 210 h6 M183 188 h6 M181 166 h6" />
+    <path class="leaf" d="M178 138 C 156 124 136 130 124 148" />
+    <path class="leaf" d="M178 138 C 166 112 146 106 130 112" />
+    <path class="leaf" d="M178 138 C 184 110 204 100 222 106" />
+    <path class="leaf" d="M178 138 C 200 126 222 134 232 154" />
+    <circle class="coconut" cx="176" cy="143" r="2.6" />
+  </g>
+
+  <g class="palm" style="--sway: -2deg; --delay: -0.6s">
+    <path class="trunk" d="M708 298 C 710 250 702 186 690 120" />
+    <path class="trunk-ring" d="M705 278 h6 M705 256 h6 M703 234 h6 M700 212 h6 M697 190 h6 M694 168 h6 M692 146 h6" />
+    <path class="leaf" d="M690 120 C 668 104 646 110 632 130" />
+    <path class="leaf" d="M690 120 C 678 92 656 86 640 94" />
+    <path class="leaf" d="M690 120 C 696 90 716 80 736 84" />
+    <path class="leaf" d="M690 120 C 712 106 734 114 746 134" />
+    <path class="leaf" d="M690 120 C 690 98 698 82 712 74" />
+    <circle class="coconut" cx="687" cy="125" r="3" />
+    <circle class="coconut" cx="694" cy="126" r="3" />
+  </g>
+
+  <g class="palm" style="--sway: 2.5deg; --delay: -1.9s">
+    <path class="trunk" d="M590 296 C 590 256 594 196 600 132" />
+    <path class="trunk-ring" d="M588 276 h6 M589 254 h6 M590 232 h6 M592 210 h6 M594 188 h6 M596 166 h6" />
+    <path class="leaf" d="M600 132 C 578 118 558 124 546 142" />
+    <path class="leaf" d="M600 132 C 590 106 570 100 554 106" />
+    <path class="leaf" d="M600 132 C 606 104 626 94 644 100" />
+    <path class="leaf" d="M600 132 C 622 120 642 128 652 146" />
+  </g>
+
+  <!-- Two colourful beach towels -->
+  <g class="towel">
+    <polygon class="towel-base" points="236,284 296,281 306,300 244,303" style="--towel: var(--color-magenta)" />
+    <path class="towel-stripe" d="M248 283.4 L256 302.6 M262 282.7 L270 301.9 M276 282 L284 301.2" style="--towel: var(--color-armed)" />
+  </g>
+  <g class="towel">
+    <polygon class="towel-base" points="476,281 538,283 530,303 468,301" style="--towel: var(--color-caution)" />
+    <path class="towel-stripe" d="M490 281.5 L482 301.5 M504 282 L496 302 M518 282.5 L510 302.5" style="--towel: var(--color-active)" />
+  </g>
+
+  <!-- Cocktail on the beach: glass, drink, straw, umbrella and a slice of lime -->
+  <g class="cocktail">
+    <path class="drink" d="M392 262 L428 262 L410 284 Z" />
+    <path class="glass" d="M388 258 L432 258 L410 286 Z M410 286 L410 304 M398 306 L422 306" />
+    <line class="straw" x1="416" y1="268" x2="430" y2="238" />
+    <path class="umbrella" d="M394 248 Q 404 232 418 236 Z" />
+    <line class="umbrella-stick" x1="404" y1="242" x2="410" y2="262" />
+    <circle class="lime" cx="430" cy="259" r="6" />
+    <path class="lime-cut" d="M424 259 h12 M430 253 v12" />
+    <circle class="bubble" cx="406" cy="276" r="1.2" style="--delay: 0s" />
+    <circle class="bubble" cx="412" cy="278" r="1" style="--delay: -0.7s" />
+    <circle class="bubble" cx="409" cy="273" r="0.9" style="--delay: -1.4s" />
+  </g>
+
+  <!-- Approach lights of the runway, like in the winter scene: the holiday starts here -->
+  <circle class="runway-light" cx="286" cy="322" r="2.2" style="--i: 0" />
+  <circle class="runway-light" cx="309" cy="322" r="2.2" style="--i: 1" />
+  <circle class="runway-light" cx="332" cy="322" r="2.2" style="--i: 2" />
+  <circle class="runway-light" cx="355" cy="322" r="2.2" style="--i: 3" />
+  <circle class="runway-light" cx="378" cy="322" r="2.2" style="--i: 4" />
+  <circle class="runway-light" cx="401" cy="322" r="2.2" style="--i: 5" />
+  <circle class="runway-light" cx="424" cy="322" r="2.2" style="--i: 6" />
+  <circle class="runway-light" cx="447" cy="322" r="2.2" style="--i: 7" />
+  <circle class="runway-light" cx="470" cy="322" r="2.2" style="--i: 8" />
+</svg>
+
+<!-- Fireworks over the sea, only with the second music button -->
+<Fireworks track="1" />
+
+<style>
+  .beach-scene {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0; /* always anchored at the bottom of the card */
+    width: 100%;
+    height: auto;
+    aspect-ratio: 760 / 680; /* landscape + extra sky on top; the sky only shows on a tall card */
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .star {
+    fill: var(--color-text);
+    opacity: 0.6;
+  }
+
+  .sun {
+    fill: var(--color-caution);
+    opacity: 0.9;
+  }
+
+  .sun-glow {
+    fill: var(--color-caution);
+    opacity: 0.15;
+  }
+
+  .gull {
+    fill: none;
+    stroke: var(--color-text);
+    stroke-width: 1.2;
+    stroke-linecap: round;
+  }
+
+  .gulls {
+    animation: glide 6s ease-in-out infinite alternate;
+  }
+
+  .aircraft {
+    animation: fly-across 28s linear infinite;
+  }
+
+  .aircraft-body {
+    fill: none;
+    stroke: var(--color-text);
+    stroke-width: 1.2;
+    stroke-linejoin: round;
+  }
+
+  .nav-light {
+    fill: #ef4444;
+  }
+
+  .strobe {
+    fill: var(--color-text);
+    animation: blink 1.2s steps(1) infinite;
+  }
+
+  .sea {
+    fill: var(--color-armed);
+    fill-opacity: 0.06;
+  }
+
+  .horizon {
+    stroke: var(--color-armed);
+    stroke-width: 1.3;
+  }
+
+  .reflection {
+    stroke: var(--color-caution);
+    stroke-width: 2;
+    stroke-linecap: round;
+    animation: shimmer 2.4s ease-in-out infinite;
+    animation-delay: var(--delay);
+  }
+
+  .glitter {
+    fill: #fef3c7;
+    opacity: 0;
+    animation: glitter var(--speed) ease-in-out infinite;
+    animation-delay: var(--delay);
+  }
+
+  .wave {
+    fill: none;
+    stroke: var(--color-armed);
+    stroke-width: 1.2;
+    opacity: 0.7;
+    animation: roll var(--speed) linear infinite;
+  }
+
+  .sand {
+    fill: var(--color-caution);
+    fill-opacity: 0.08;
+    stroke: var(--color-caution);
+    stroke-width: 1.3;
+  }
+
+  .trunk {
+    fill: none;
+    stroke: #b45309;
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+
+  .trunk-ring {
+    fill: none;
+    stroke: #b45309;
+    stroke-width: 1;
+    opacity: 0.7;
+  }
+
+  .leaf {
+    fill: none;
+    stroke: var(--color-active);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+  }
+
+  .coconut {
+    fill: #78350f;
+  }
+
+  /* Palm trees sway gently from the foot of the trunk */
+  .palm {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: sway 4s ease-in-out infinite alternate;
+    animation-delay: var(--delay);
+  }
+
+  .glass {
+    fill: none;
+    stroke: var(--color-text);
+    stroke-width: 1.3;
+    stroke-linejoin: round;
+  }
+
+  .drink {
+    fill: var(--color-magenta);
+    opacity: 0.7;
+  }
+
+  .straw {
+    stroke: var(--color-armed);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  .umbrella {
+    fill: var(--color-caution);
+  }
+
+  .umbrella-stick {
+    stroke: var(--color-text);
+    stroke-width: 1;
+  }
+
+  .lime {
+    fill: var(--color-active);
+    fill-opacity: 0.3;
+    stroke: var(--color-active);
+    stroke-width: 1;
+  }
+
+  .lime-cut {
+    stroke: var(--color-active);
+    stroke-width: 0.8;
+  }
+
+  .bubble {
+    fill: var(--color-text);
+    opacity: 0;
+    animation: bubble 2.1s ease-in infinite;
+    animation-delay: var(--delay);
+  }
+
+  .dolphin-body {
+    fill: var(--color-bg);
+    stroke: var(--color-armed);
+    stroke-width: 1.4;
+    stroke-linejoin: round;
+  }
+
+  .dolphin-eye {
+    fill: var(--color-armed);
+  }
+
+  .snorkeler {
+    animation: bob 2.2s ease-in-out infinite alternate;
+  }
+
+  .snorkel-head {
+    fill: var(--color-bg);
+    stroke: var(--color-text);
+    stroke-width: 1.2;
+  }
+
+  .snorkel-mask {
+    fill: var(--color-armed);
+    fill-opacity: 0.35;
+    stroke: var(--color-armed);
+    stroke-width: 1;
+  }
+
+  .snorkel-tube {
+    fill: none;
+    stroke: var(--color-caution);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  .snorkel-tip {
+    stroke: var(--color-magenta);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+
+  .towel-base {
+    fill: var(--towel);
+    fill-opacity: 0.35;
+    stroke: var(--towel);
+    stroke-width: 1.2;
+    stroke-linejoin: round;
+  }
+
+  .towel-stripe {
+    fill: none;
+    stroke: var(--towel);
+    stroke-width: 3;
+    opacity: 0.8;
+  }
+
+  .runway-light {
+    fill: var(--color-caution);
+    animation: approach-light 2.4s linear infinite;
+    animation-delay: calc(var(--i) * 0.12s);
+  }
+
+  /* --- Party mode (second music button) --- */
+  .party-sky,
+  .garland,
+  .party-lights {
+    opacity: 0;
+    transition: opacity 1.2s ease;
+  }
+
+  .garland {
+    fill: none;
+    stroke: var(--color-muted);
+    stroke-width: 1;
+  }
+
+  .party-light {
+    fill: #fde047;
+  }
+
+  .party-light:nth-of-type(3n) {
+    fill: #f472b6;
+  }
+
+  .party-light:nth-of-type(3n + 1) {
+    fill: #22d3ee;
+  }
+
+  :global(.greeting-card[data-track="1"]) .party-sky,
+  :global(.greeting-card[data-track="1"]) .garland,
+  :global(.greeting-card[data-track="1"]) .party-lights {
+    opacity: 1;
+  }
+
+  :global(.greeting-card[data-track="1"]) .party-light {
+    animation: twinkle 1s ease-in-out infinite;
+    animation-delay: calc(var(--i) * 0.15s);
+  }
+
+  /* Palm trees dance on the beat instead of swaying slowly */
+  :global(.greeting-card[data-track="1"]) .palm {
+    animation: dance 0.5s ease-in-out infinite alternate;
+  }
+
+  :global(.greeting-card[data-track="1"]) .bubble {
+    animation-duration: 1s;
+  }
+
+  @keyframes glitter {
+    0%,
+    70%,
+    100% {
+      opacity: 0;
+    }
+    85% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes bob {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(3px);
+    }
+  }
+
+  @keyframes glide {
+    from {
+      transform: translate(0, 0);
+    }
+    to {
+      transform: translate(24px, -6px);
+    }
+  }
+
+  @keyframes fly-across {
+    from {
+      transform: translate(-60px, 90px);
+    }
+    to {
+      transform: translate(820px, 50px);
+    }
+  }
+
+  @keyframes blink {
+    0% {
+      opacity: 1;
+    }
+    10% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes shimmer {
+    0%,
+    100% {
+      opacity: 0.9;
+    }
+    50% {
+      opacity: 0.3;
+    }
+  }
+
+  @keyframes roll {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-40px);
+    }
+  }
+
+  @keyframes sway {
+    from {
+      transform: rotate(calc(var(--sway) * -1));
+    }
+    to {
+      transform: rotate(var(--sway));
+    }
+  }
+
+  @keyframes dance {
+    from {
+      transform: rotate(-4deg) scaleY(1);
+    }
+    to {
+      transform: rotate(4deg) scaleY(0.96);
+    }
+  }
+
+  @keyframes bubble {
+    0% {
+      opacity: 0;
+      transform: translateY(0);
+    }
+    30% {
+      opacity: 0.9;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-12px);
+    }
+  }
+
+  @keyframes twinkle {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.3;
+    }
+  }
+
+  @keyframes approach-light {
+    0%,
+    100% {
+      opacity: 0.35;
+    }
+    8% {
+      opacity: 1;
+    }
+  }
+
+  /* Visitors who prefer less motion get a still beach */
+  @media (prefers-reduced-motion: reduce) {
+    .aircraft {
+      animation: none;
+      transform: translate(250px, 70px);
+    }
+
+    /* The dolphin jump is an SVG animation: hide it, CSS cannot pause it */
+    .dolphin {
+      display: none;
+    }
+
+    .glitter {
+      animation: none;
+      opacity: 0.5;
+    }
+
+    .snorkeler,
+    .gulls,
+    .strobe,
+    .reflection,
+    .wave,
+    .palm,
+    .bubble,
+    .runway-light,
+    :global(.greeting-card[data-track="1"]) .palm,
+    :global(.greeting-card[data-track="1"]) .party-light {
+      animation: none;
+    }
+  }
+</style>

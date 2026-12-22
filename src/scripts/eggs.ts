@@ -15,22 +15,27 @@ export async function fetchEggCode(egg: EggName): Promise<string | null> {
   }
 }
 
+// Which card the greeting is shown on
+export type SceneName = 'beach' | 'winter';
+
 export type CheckResult = {
   results: Record<EggName, boolean>;
   allCorrect: boolean;
-  greeting: string | null; // personal greeting, only when all codes are correct
+  greeting: string | null; // personal or standard greeting, only when all codes are correct
+  scene: SceneName | null; // the card for that greeting
 };
 
 // Let the server check the codes on a boarding pass; returns null when that fails
 export async function checkBoardingPass(
   codes: Record<EggName, string>,
   passenger: string,
+  lang: string,
 ): Promise<CheckResult | null> {
   try {
     const response = await fetch('/egg.php', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ codes, passenger }),
+      body: JSON.stringify({ codes, passenger, lang }),
     });
     if (!response.ok) return null;
 

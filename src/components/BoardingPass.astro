@@ -2,6 +2,7 @@
 // Boarding pass: visitors enter the three easter egg codes; the server checks them
 import { getLangFromUrl, localizePath } from "../i18n/ui";
 import WinterScene from "./WinterScene.astro";
+import BeachScene from "./BeachScene.astro";
 
 const lang = getLangFromUrl(Astro.url);
 
@@ -28,7 +29,10 @@ const texts = {
     contactLink: "Zu ATC / Kontakt",
     error: "Der Tower antwortet gerade nicht. Versuche es später noch einmal.",
     musicLabel: "Musik wählen",
-    musicTracks: ["Oldies-Style", "Anja-Style"],
+    musicTracks: {
+      beach: ["Oldies-Style", "Anja-Style"],
+      winter: ["Oldies-Style", "Anja-Style", "Groovy-Style"],
+    },
     musicStop: "Musik aus",
   },
   en: {
@@ -52,7 +56,10 @@ const texts = {
     contactLink: "To ATC / Contact",
     error: "The tower is not responding right now. Please try again later.",
     musicLabel: "Choose music",
-    musicTracks: ["Oldies-Style", "Anja-Style"],
+    musicTracks: {
+      beach: ["Oldies-Style", "Anja-Style"],
+      winter: ["Oldies-Style", "Anja-Style", "Groovy-Style"],
+    },
     musicStop: "Music off",
   },
   nl: {
@@ -77,19 +84,24 @@ const texts = {
     contactLink: "Naar ATC / contact",
     error: "De toren reageert even niet. Probeer het later nog eens.",
     musicLabel: "Kies muziek",
-    musicTracks: ["Oldies-Style", "Anja-Style"],
+    musicTracks: {
+      beach: ["Oldies-Style", "Anja-Style"],
+      winter: ["Oldies-Style", "Anja-Style", "Groovy-Style"],
+    },
     musicStop: "Muziek uit",
   },
 };
 
 const t = texts[lang as keyof typeof texts] ?? texts.de;
 const eggs = ["f12", "egg", "atari"] as const;
+const scenes = ["beach", "winter"] as const;
 
 // Texts the script needs, passed on through a data attribute
 const scriptConfig = JSON.stringify({
   boarded: t.boarded,
   wrong: t.wrong,
   error: t.error,
+  lang,
 });
 ---
 
@@ -156,26 +168,34 @@ const scriptConfig = JSON.stringify({
   <div class="success" hidden>
     <p class="success-title">{t.success}</p>
 
-    <!-- Personal greeting with the winter scene: only shown when the name matches -->
-    <div class="greeting-card" hidden>
-      <WinterScene />
+    <!-- Greeting card: the beach for everyone, a theme card (e.g. winter) for a personal greeting.
+         data-scene chooses the landscape and the music buttons, data-track the mood. -->
+    <div class="greeting-card" data-scene="beach" hidden>
+      <div class="scene scene-beach"><BeachScene /></div>
+      <div class="scene scene-winter"><WinterScene /></div>
+
       <p class="greeting"></p>
-      <!-- Music choice: one button per song, plus stop -->
-      <div class="music-choice" role="group" aria-label={t.musicLabel}>
-        {t.musicTracks.map((name, index) => (
-          <button
-            class="music-track"
-            type="button"
-            data-track={index}
-            aria-pressed="false"
-          >
-            ♪ {name}
-          </button>
-        ))}
-        <button class="music-stop" type="button">
-          ■ {t.musicStop}
-        </button>
-      </div>
+
+      <!-- Music choice per scene: one button per song, plus stop -->
+      {scenes.map((scene) => (
+        <div class={`scene scene-${scene}`}>
+          <div class="music-choice" role="group" aria-label={t.musicLabel}>
+            {t.musicTracks[scene].map((name, index) => (
+              <button
+                class="music-track"
+                type="button"
+                data-track={index}
+                aria-pressed="false"
+              >
+                ♪ {name}
+              </button>
+            ))}
+            <button class="music-stop" type="button">
+              ■ {t.musicStop}
+            </button>
+          </div>
+        </div>
+      ))}
     </div>
 
     <p>{t.successContact}</p>
@@ -385,7 +405,8 @@ const scriptConfig = JSON.stringify({
 
   /* Dark, slightly see-through background, so the greeting stays readable over the stars */
   .greeting {
-    background-color: rgba(11, 18, 32, 0.75);
+    background-color: rgba(11, 18, 32, 0.45); /* see-through, so the landscape shows */
+    backdrop-filter: blur(2px); /* softens the landscape behind the text, so it stays readable */
   }
 
   .success-title {
@@ -398,7 +419,18 @@ const scriptConfig = JSON.stringify({
     font-style: normal;
   }
 
-  /* Card with the winter scene behind the personal greeting */
+  /* Only the landscape and buttons of the chosen scene are shown.
+     display: contents = the wrapper itself takes no space, its content behaves as part of the card */
+  .scene {
+    display: none;
+  }
+
+  .greeting-card[data-scene="beach"] .scene-beach,
+  .greeting-card[data-scene="winter"] .scene-winter {
+    display: contents;
+  }
+
+  /* Card with the landscape behind the greeting */
   .greeting-card {
     position: relative; /* the winter scene is placed inside this card */
     clip-path: inset(
@@ -503,6 +535,7 @@ const scriptConfig = JSON.stringify({
     stopMusicBox,
     getCurrentTrack,
     onMusicChange,
+    setPlaylist,
   } from "../scripts/musicBox";
 
   const EGGS: EggName[] = ["f12", "egg", "atari"];
@@ -522,7 +555,7 @@ const scriptConfig = JSON.stringify({
   // Light up the button of the song that is playing
   function updateMusicButtons() {
     const current = getCurrentTrack();
-    // The winter scene listens to this: song 1 turns it into a New Year party
+    // The landscapes listen to this: e.g. song 1 brings the fireworks
     if (greetingCardElement) {
       greetingCardElement.dataset.track = String(current);
     }
@@ -588,7 +621,7 @@ const scriptConfig = JSON.stringify({
     message.hidden = true;
 
     const passenger = String(formData.get("passenger") ?? "").trim();
-    const result = await checkBoardingPass(codes, passenger);
+    const result = await checkBoardingPass(codes, passenger, config.lang);
     button.disabled = false;
 
     if (!result) {
@@ -602,10 +635,14 @@ const scriptConfig = JSON.stringify({
       if (codes[egg]) showResult(egg, result.results[egg]);
     });
 
-    // Personal greeting with the winter scene, only when the server found a matching name
+    // Greeting on its card: personal greeting on the theme card, otherwise the standard greeting on the beach
     const greetingCard = success.querySelector<HTMLElement>(".greeting-card");
     const greetingElement = success.querySelector<HTMLElement>(".greeting");
+    const scene = result.scene ?? "beach";
     if (greetingCard && greetingElement) {
+      stopMusicBox(); // a new check-in: first stop the old song
+      greetingCard.dataset.scene = scene;
+      setPlaylist(scene);
       renderGreeting(greetingElement, result.greeting ?? "");
       greetingCard.hidden = !result.greeting;
     }
@@ -615,7 +652,7 @@ const scriptConfig = JSON.stringify({
       success.scrollIntoView({ behavior: "smooth", block: "center" });
     }
 
-    // Music box only with a personal greeting; the click on Check-in allows the browser to play it
+    // Music starts with the greeting; the click on Check-in allows the browser to play it
     if (result.allCorrect && result.greeting) {
       playMusicBox(0);
     } else {

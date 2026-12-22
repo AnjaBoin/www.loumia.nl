@@ -1,11 +1,14 @@
 ---
 // Winter landscape in the style of the site, shown behind the boarding pass greeting.
 // Drawn as lines in the cockpit display colours; snow and aircraft move gently.
-// Festive mode (New Year): when the card has data-track="0", the sky turns golden,
+// Festive mode (New Year): when the card has data-track="1", the sky turns golden,
 // lights twinkle in the trees and fireworks go off.
+// Disco mode: when the card has data-track="2", a disco ball comes down, spotlights sweep,
+// the sky changes colour and the trees dance to the beat.
+import Fireworks from "./Fireworks.astro";
 ---
 
-<svg class="winter-scene" viewBox="0 0 760 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<svg class="winter-scene" viewBox="0 -340 760 680" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
   <defs>
     <!-- Warm glow above the horizon, like a town full of party lights -->
     <linearGradient id="gold-sky-gradient" x1="0" y1="0" x2="0" y2="1">
@@ -14,10 +17,60 @@
       <stop offset="70%" stop-color="#f59e0b" stop-opacity="0.45" />
       <stop offset="100%" stop-color="#fbbf24" stop-opacity="0.25" />
     </linearGradient>
+
+    <!-- Disco sky: purple and pink, the colours shift with a hue animation -->
+    <!-- One gradient from the top of the extra sky down to the hills, fading out at the very top -->
+    <linearGradient id="disco-sky-gradient" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7c3aed" stop-opacity="0" />
+      <stop offset="48.6%" stop-color="#7c3aed" stop-opacity="0.35" />
+      <stop offset="79.4%" stop-color="#db2777" stop-opacity="0.3" />
+      <stop offset="100%" stop-color="#0b1220" stop-opacity="0" />
+    </linearGradient>
   </defs>
 
   <!-- Golden sky: only visible in festive mode -->
   <rect class="gold-sky" x="-10" y="-10" width="780" height="360" fill="url(#gold-sky-gradient)" />
+
+  <!-- Disco sky: only visible in disco mode -->
+  <rect class="disco-sky" x="-10" y="-350" width="780" height="700" fill="url(#disco-sky-gradient)" />
+
+  <!-- Extra stars higher up, only visible when the card is tall; they fade towards the top -->
+  <circle class="star" cx="344" cy="-154" r="1.4" style="opacity: 0.51" />
+  <circle class="star" cx="354" cy="-171" r="1.1" style="opacity: 0.47" />
+  <circle class="star" cx="143" cy="-170" r="1.2" style="opacity: 0.48" />
+  <circle class="star" cx="600" cy="-305" r="0.9" style="opacity: 0.22" />
+  <circle class="star" cx="73" cy="-73" r="1.2" style="opacity: 0.66" />
+  <circle class="star" cx="36" cy="-18" r="1.5" style="opacity: 0.77" />
+  <circle class="star" cx="495" cy="-136" r="0.7" style="opacity: 0.54" />
+  <circle class="star" cx="16" cy="-164" r="0.7" style="opacity: 0.49" />
+  <circle class="star" cx="148" cy="-257" r="0.6" style="opacity: 0.31" />
+  <circle class="star" cx="353" cy="-193" r="1.4" style="opacity: 0.43" />
+  <circle class="star" cx="394" cy="-128" r="1.0" style="opacity: 0.55" />
+  <circle class="star" cx="502" cy="-187" r="0.9" style="opacity: 0.44" />
+  <circle class="star" cx="753" cy="-13" r="1.4" style="opacity: 0.77" />
+  <circle class="star" cx="536" cy="-233" r="0.8" style="opacity: 0.35" />
+  <circle class="star" cx="222" cy="-312" r="1.3" style="opacity: 0.20" />
+  <circle class="star" cx="305" cy="-62" r="0.9" style="opacity: 0.68" />
+  <circle class="star" cx="724" cy="-61" r="0.6" style="opacity: 0.68" />
+  <circle class="star" cx="162" cy="-41" r="1.0" style="opacity: 0.72" />
+  <circle class="star" cx="740" cy="-207" r="0.7" style="opacity: 0.40" />
+  <circle class="star" cx="477" cy="-84" r="0.8" style="opacity: 0.64" />
+  <circle class="star" cx="70" cy="-228" r="1.5" style="opacity: 0.36" />
+  <circle class="star" cx="574" cy="-297" r="0.8" style="opacity: 0.23" />
+  <circle class="star" cx="81" cy="-316" r="1.3" style="opacity: 0.20" />
+  <circle class="star" cx="138" cy="-154" r="1.0" style="opacity: 0.50" />
+  <circle class="star" cx="148" cy="-99" r="0.7" style="opacity: 0.61" />
+  <circle class="star" cx="488" cy="-297" r="1.0" style="opacity: 0.23" />
+  <circle class="star" cx="165" cy="-248" r="1.5" style="opacity: 0.33" />
+  <circle class="star" cx="608" cy="-237" r="1.4" style="opacity: 0.35" />
+  <circle class="star" cx="163" cy="-208" r="1.4" style="opacity: 0.40" />
+  <circle class="star" cx="486" cy="-303" r="1.5" style="opacity: 0.22" />
+  <circle class="star" cx="165" cy="-252" r="1.3" style="opacity: 0.32" />
+  <circle class="star" cx="252" cy="-239" r="0.7" style="opacity: 0.34" />
+  <circle class="star" cx="73" cy="-147" r="0.8" style="opacity: 0.52" />
+  <circle class="star" cx="456" cy="-215" r="1.0" style="opacity: 0.39" />
+  <circle class="star" cx="724" cy="-179" r="1.1" style="opacity: 0.46" />
+  <circle class="star" cx="655" cy="-276" r="0.7" style="opacity: 0.27" />
 
   <!-- Stars -->
   <circle class="star" cx="339" cy="46" r="1.0" opacity="0.38" />
@@ -67,6 +120,25 @@
     <path class="aircraft-body" d="M-22 0 L14 -2 C20 -2 24 0 24 1 C24 2 20 3 14 3 L-22 2 Z M-4 0 L6 -12 L10 -12 L6 1 Z M-4 2 L4 10 L8 10 L5 2 Z M-20 0 L-24 -8 L-20 -8 L-14 0 Z" />
     <circle class="nav-light" cx="6" cy="-12" r="1.8" />
     <circle class="strobe" cx="24" cy="1" r="1.6" />
+  </g>
+
+  <!-- Disco spotlights: four beams from the valley, sweeping over the mountains -->
+  <g class="spotlights">
+    <polygon class="beam" points="150,330 73,-340 227,-340" style="--beam-color: #f472b6; --swing: 18deg; --delay: 0s" />
+    <polygon class="beam" points="300,330 223,-340 377,-340" style="--beam-color: #22d3ee; --swing: -22deg; --delay: -0.7s" />
+    <polygon class="beam" points="460,330 383,-340 537,-340" style="--beam-color: #fde047; --swing: 20deg; --delay: -1.4s" />
+    <polygon class="beam" points="610,330 533,-340 687,-340" style="--beam-color: #4ade80; --swing: -16deg; --delay: -2.1s" />
+  </g>
+
+  <!-- Disco ball, hanging from the top of the sky -->
+  <g class="disco-ball">
+    <line class="disco-string" x1="380" y1="-340" x2="380" y2="28" />
+    <circle class="ball" cx="380" cy="50" r="22" />
+    <!-- Mirror tiles: rows and columns of lines over the ball -->
+    <path class="tiles" d="M360 40 H400 M358 50 H402 M360 60 H400 M366 31 H394 M366 69 H394 M370 29 V71 M380 28 V72 M390 29 V71 M362 37 V63 M398 37 V63" />
+    <circle class="sparkle" cx="370" cy="40" r="2.5" style="--delay: 0s" />
+    <circle class="sparkle" cx="392" cy="56" r="2" style="--delay: -0.4s" />
+    <circle class="sparkle" cx="384" cy="36" r="1.8" style="--delay: -0.8s" />
   </g>
 
   <!-- Mountains with snowy peaks -->
@@ -149,8 +221,8 @@
   <circle class="flake" cx="512" cy="91" r="1.4" style="--duration: 13.4s; --delay: -14.9s; --drift: -16px" />
 </svg>
 
-<!-- Fireworks for the New Year: drawn on a canvas, only in festive mode -->
-<canvas class="fireworks" aria-hidden="true"></canvas>
+<!-- Fireworks for the New Year, only with the second music button -->
+<Fireworks track="1" />
 
 <style>
   .winter-scene {
@@ -160,7 +232,7 @@
     bottom: 0; /* always anchored at the bottom of the card */
     width: 100%;
     height: auto;
-    aspect-ratio: 760 / 340; /* fixed proportions: the landscape never zooms */
+    aspect-ratio: 760 / 680; /* landscape + extra sky on top; the sky only shows on a tall card */
     z-index: 0;
     pointer-events: none;
   }
@@ -196,19 +268,91 @@
     animation-delay: calc(var(--i) * 0.23s);
   }
 
-  .fireworks {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 0;
-    pointer-events: none;
+  /* --- Disco mode --- */
+  .disco-sky,
+  .spotlights {
     opacity: 0;
-    transition: opacity 1s ease;
+    transition: opacity 1.2s ease;
   }
 
-  :global(.greeting-card[data-track="1"]) .fireworks {
+  :global(.greeting-card[data-track="2"]) .disco-sky,
+  :global(.greeting-card[data-track="2"]) .spotlights {
     opacity: 1;
+  }
+
+  /* The sky slowly runs through the colours of the rainbow */
+  :global(.greeting-card[data-track="2"]) .disco-sky {
+    animation: hue-shift 8s linear infinite;
+  }
+
+  /* Spotlights swing from side to side, each in its own rhythm */
+  .beam {
+    fill: var(--beam-color);
+    fill-opacity: 0.18;
+    mix-blend-mode: screen;
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+
+  :global(.greeting-card[data-track="2"]) .beam {
+    animation: swing 2.8s ease-in-out infinite alternate;
+    animation-delay: var(--delay);
+  }
+
+  /* Disco ball drops in from above, with a little bounce */
+  .disco-ball {
+    opacity: 0;
+    transform: translateY(-90px);
+    transition: opacity 1.2s ease, transform 1.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  :global(.greeting-card[data-track="2"]) .disco-ball {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .disco-string {
+    stroke: var(--color-muted);
+    stroke-width: 1;
+  }
+
+  .ball {
+    fill: #cbd5e1;
+    stroke: #f8fafc;
+    stroke-width: 1;
+  }
+
+  .tiles {
+    fill: none;
+    stroke: #64748b;
+    stroke-width: 0.8;
+  }
+
+  .sparkle {
+    fill: #ffffff;
+    opacity: 0;
+  }
+
+  :global(.greeting-card[data-track="2"]) .sparkle {
+    animation: sparkle 1.2s ease-in-out infinite;
+    animation-delay: var(--delay);
+  }
+
+  /* Trees dance: they bounce on the beat (0.5 s = 120 beats per minute) */
+  :global(.greeting-card[data-track="2"]) path.tree {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: tree-bounce 0.5s ease-in-out infinite alternate;
+  }
+
+  /* Stars and runway lights flash in disco colours */
+  :global(.greeting-card[data-track="2"]) .star {
+    animation: disco-flash 1s steps(1) infinite;
+  }
+
+  :global(.greeting-card[data-track="2"]) .runway-light {
+    animation: disco-lights 2s steps(1) infinite;
+    animation-delay: calc(var(--i) * -0.22s);
   }
 
   .star {
@@ -310,6 +454,77 @@
     }
   }
 
+  @keyframes hue-shift {
+    from {
+      filter: hue-rotate(0deg);
+    }
+    to {
+      filter: hue-rotate(360deg);
+    }
+  }
+
+  @keyframes swing {
+    from {
+      transform: rotate(calc(var(--swing) * -1));
+    }
+    to {
+      transform: rotate(var(--swing));
+    }
+  }
+
+  @keyframes sparkle {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes tree-bounce {
+    from {
+      transform: scale(1, 1);
+    }
+    to {
+      transform: scale(1.06, 0.92);
+    }
+  }
+
+  @keyframes disco-flash {
+    0% {
+      fill: #f472b6;
+    }
+    25% {
+      fill: #22d3ee;
+    }
+    50% {
+      fill: #fde047;
+    }
+    75% {
+      fill: #4ade80;
+    }
+  }
+
+  @keyframes disco-lights {
+    0% {
+      fill: #f472b6;
+      opacity: 1;
+    }
+    25% {
+      fill: #22d3ee;
+      opacity: 0.6;
+    }
+    50% {
+      fill: #fde047;
+      opacity: 1;
+    }
+    75% {
+      fill: #4ade80;
+      opacity: 0.6;
+    }
+  }
+
   @keyframes twinkle {
     0%,
     100% {
@@ -340,173 +555,18 @@
     .strobe,
     .runway-light,
     .flake,
-    :global(.greeting-card[data-track="1"]) .festive-light {
+    :global(.greeting-card[data-track="1"]) .festive-light,
+    :global(.greeting-card[data-track="2"]) .disco-sky,
+    :global(.greeting-card[data-track="2"]) .beam,
+    :global(.greeting-card[data-track="2"]) .sparkle,
+    :global(.greeting-card[data-track="2"]) path.tree,
+    :global(.greeting-card[data-track="2"]) .star,
+    :global(.greeting-card[data-track="2"]) .runway-light {
       animation: none;
+    }
+
+    .disco-ball {
+      transition: opacity 1.2s ease;
     }
   }
 </style>
-
-<script>
-  // Fireworks on a canvas: rockets rise, burst into sparks, sparks fall and fade
-  const canvas = document.querySelector<HTMLCanvasElement>('.fireworks');
-  const card = canvas?.closest<HTMLElement>('.greeting-card');
-  const context = canvas?.getContext('2d');
-
-  const FESTIVE_TRACK = '1';
-  const COLORS = ['#fbbf24', '#f472b6', '#22d3ee', '#f8fafc', '#a3e635', '#fb923c'];
-
-  interface Rocket {
-    x: number;
-    y: number;
-    vy: number;
-    targetY: number;
-    color: string;
-  }
-
-  interface Spark {
-    x: number;
-    y: number;
-    vx: number;
-    vy: number;
-    life: number;
-    maxLife: number;
-    color: string;
-  }
-
-  if (canvas && card && context) {
-    const ctx = context;
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    let rockets: Rocket[] = [];
-    let sparks: Spark[] = [];
-    let width = 0;
-    let height = 0;
-    let frameId = 0;
-    let lastFrame = 0;
-    let nextLaunch = 0;
-
-    const pick = <T,>(list: T[]): T => list[Math.floor(Math.random() * list.length)];
-
-    // Match the canvas to the card, sharp on high resolution screens
-    function resize() {
-      const rect = canvas!.getBoundingClientRect();
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
-      width = rect.width;
-      height = rect.height;
-      canvas!.width = Math.round(width * ratio);
-      canvas!.height = Math.round(height * ratio);
-      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    }
-
-    function isActive(): boolean {
-      return card!.dataset.track === FESTIVE_TRACK && !card!.hidden && !reducedMotion;
-    }
-
-    function launchRocket() {
-      rockets.push({
-        x: width * (0.12 + Math.random() * 0.76),
-        y: height * 0.8,
-        vy: -(height * 0.011 + Math.random() * height * 0.004),
-        targetY: height * (0.1 + Math.random() * 0.3),
-        color: pick(COLORS),
-      });
-    }
-
-    function explode(rocket: Rocket) {
-      const count = 50 + Math.floor(Math.random() * 30);
-      const power = Math.max(width, 320) / 260;
-      const second = Math.random() < 0.4 ? pick(COLORS) : rocket.color;
-      for (let i = 0; i < count; i++) {
-        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.15;
-        const speed = power * (0.6 + Math.random() * 0.9);
-        sparks.push({
-          x: rocket.x,
-          y: rocket.y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          life: 0,
-          maxLife: 50 + Math.random() * 35,
-          color: i % 3 === 0 ? second : rocket.color,
-        });
-      }
-    }
-
-    function frame(time: number) {
-      // Time step relative to 60 frames per second, capped after a pause
-      const dt = lastFrame ? Math.min((time - lastFrame) / 16.7, 3) : 1;
-      lastFrame = time;
-
-      // Fade what was drawn before: this leaves short glowing trails
-      ctx.globalCompositeOperation = 'destination-out';
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
-      ctx.fillRect(0, 0, width, height);
-      ctx.globalCompositeOperation = 'lighter';
-
-      // New rockets, now and then two at once
-      if (isActive() && time >= nextLaunch) {
-        launchRocket();
-        if (Math.random() < 0.3) launchRocket();
-        nextLaunch = time + 500 + Math.random() * 900;
-      }
-
-      rockets = rockets.filter((rocket) => {
-        rocket.y += rocket.vy * dt;
-        rocket.vy *= 0.985;
-        ctx.globalAlpha = 1;
-        ctx.fillStyle = rocket.color;
-        ctx.beginPath();
-        ctx.arc(rocket.x, rocket.y, 1.8, 0, Math.PI * 2);
-        ctx.fill();
-        if (rocket.y <= rocket.targetY || rocket.vy > -1) {
-          explode(rocket);
-          return false;
-        }
-        return true;
-      });
-
-      sparks = sparks.filter((spark) => {
-        spark.vx *= 0.97;
-        spark.vy = spark.vy * 0.97 + 0.035 * dt;
-        spark.x += spark.vx * dt;
-        spark.y += spark.vy * dt;
-        spark.life += dt;
-        const fade = 1 - spark.life / spark.maxLife;
-        if (fade <= 0) return false;
-        ctx.globalAlpha = fade;
-        ctx.fillStyle = spark.color;
-        ctx.beginPath();
-        ctx.arc(spark.x, spark.y, 1.6, 0, Math.PI * 2);
-        ctx.fill();
-        return true;
-      });
-      ctx.globalAlpha = 1;
-
-      // Keep going while active or while the last sparks are still fading
-      if (isActive() || rockets.length || sparks.length) {
-        frameId = requestAnimationFrame(frame);
-      } else {
-        ctx.clearRect(0, 0, width, height);
-        frameId = 0;
-      }
-    }
-
-    function update() {
-      if (isActive() && !frameId) {
-        resize();
-        lastFrame = 0;
-        nextLaunch = 0;
-        frameId = requestAnimationFrame(frame);
-      }
-    }
-
-    // Start and stop when the chosen song (data-track) or the visibility of the card changes
-    new MutationObserver(update).observe(card, {
-      attributes: true,
-      attributeFilter: ['data-track', 'hidden'],
-    });
-
-    new ResizeObserver(() => {
-      if (frameId) resize();
-    }).observe(card);
-  }
-</script>
